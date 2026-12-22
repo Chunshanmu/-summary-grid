@@ -68,7 +68,7 @@
       width: 32px;
       height: 32px;
       border-radius: 9px;
-      background: #35a79c;
+      background: var(--accent);
       color: #fff;
       display: flex;
       align-items: center;
@@ -90,6 +90,13 @@
       color: var(--ui-muted);
       margin: 0;
       display: none;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     .btn {
@@ -212,12 +219,12 @@
       border-bottom: 1px solid #edf0ef;
     }
 
-    /* Teacher Header Area */
+    /* Teacher Header Area: Left 3 uniform stacked cards, Right vertically centered photo */
     .eval-hero {
-      padding: 18px 16px 16px;
+      padding: 16px;
       background: linear-gradient(180deg, #ffffff 0%, #f9fbfa 100%);
       display: flex;
-      align-items: stretch;
+      align-items: center;
       justify-content: space-between;
       gap: 14px;
     }
@@ -227,76 +234,69 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .teacher-title-line {
+    .info-card {
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: #ffffff;
+      border: 1px solid #edf1f0;
       display: flex;
-      align-items: baseline;
-      gap: 4px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 3px;
     }
 
-    .teacher-prefix {
-      font-size: 20px;
-      font-weight: 700;
+    .info-head {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .info-icon {
+      width: 14px;
+      height: 14px;
+      color: #94a3b8;
+      flex-shrink: 0;
+    }
+
+    .info-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #71717a;
+      line-height: 1.3;
+    }
+
+    .info-value {
+      font-size: 13.5px;
+      font-weight: 600;
       color: #18181b;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
 
-    .teacher-name {
-      font-size: 22px;
-      font-weight: 800;
+    .info-value.is-name {
+      font-size: 17px;
+      font-weight: 700;
       color: #111827;
       letter-spacing: 0.02em;
     }
 
-    .info-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.9);
-      border: 1px solid #eef2f1;
+    .info-value.is-empty {
+      color: #a1a1aa;
+      font-weight: 400;
+      font-size: 12.5px;
     }
 
-    .info-icon {
-      width: 18px;
-      height: 18px;
-      color: #9ca3af;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
-    .info-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: #6b7280;
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
-
-    .info-value {
-      font-size: 13px;
-      font-weight: 600;
-      color: #1f2937;
-      line-height: 1.45;
-      white-space: pre-wrap;
-      word-break: break-word;
-      flex: 1;
-      min-width: 0;
-    }
-
-    /* Right Portrait Photo */
+    /* Right Portrait Photo: Vertically centered with left info blocks, configurable radius */
     .teacher-photo-box {
       width: 112px;
       flex-shrink: 0;
       aspect-ratio: 3 / 4;
-      align-self: flex-start;
-      border-radius: 10px;
+      align-self: center;
       overflow: hidden;
-      background: #e9eef2;
+      background: #edf2f5;
       border: 1px solid #e2e8f0;
       position: relative;
       cursor: pointer;
@@ -323,7 +323,7 @@
       height: 20px;
       border-radius: 50%;
       border: none;
-      background: rgba(24, 24, 27, 0.65);
+      background: rgba(24, 24, 27, 0.68);
       color: #fff;
       font-size: 13px;
       line-height: 1;
@@ -363,8 +363,8 @@
     .eval-tab.active::after {
       content: "";
       position: absolute;
-      left: 14%;
-      right: 14%;
+      left: 16%;
+      right: 16%;
       bottom: 0;
       height: 2.5px;
       border-radius: 99px;
@@ -375,6 +375,7 @@
     .eval-comments {
       padding: 4px 16px 24px;
       background: #fff;
+      min-height: 120px;
     }
 
     .comment-item {
@@ -403,10 +404,10 @@
       flex-shrink: 0;
       cursor: pointer;
       position: relative;
-      background: #8cc2df;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
     }
 
     .comment-avatar img {
@@ -458,9 +459,14 @@
       font-size: 14.5px;
       color: #18181b;
       line-height: 1.55;
-      padding-left: 4px;
+      padding-left: 2px;
       white-space: pre-wrap;
       word-break: break-word;
+    }
+
+    .comment-body.is-empty {
+      color: #a1a1aa;
+      font-size: 13px;
     }
 
     /* Optional Floating Feedback Pill */
@@ -571,6 +577,12 @@
       color: #3f3f46;
     }
 
+    .field-val {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--ui-muted);
+    }
+
     .text-input, .textarea-input, .select-input {
       width: 100%;
       padding: 7px 10px;
@@ -592,6 +604,69 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
+    }
+
+    /* Anti-accidental-touch Slider */
+    .slider-guard-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .slider-step-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--ui-border-strong);
+      background: #fff;
+      color: #27272a;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .slider-step-btn:hover { background: #f4f4f5; }
+
+    input[type="range"].ui-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 6px;
+      background: #e4e4e7;
+      border-radius: 99px;
+      outline: none;
+      pointer-events: none;
+      touch-action: pan-y;
+    }
+
+    input[type="range"].ui-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      pointer-events: auto;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #18181b;
+      border: 2.5px solid #fff;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.28);
+      cursor: grab;
+      touch-action: none;
+    }
+
+    input[type="range"].ui-slider::-moz-range-thumb {
+      pointer-events: auto;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #18181b;
+      border: 2.5px solid #fff;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.28);
+      cursor: grab;
     }
 
     /* Comment Editor Card */
@@ -637,7 +712,6 @@
       height: 22px;
       border-radius: 50%;
       overflow: hidden;
-      background: #8cc2df;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -898,13 +972,16 @@
       </div>
     </div>
 
-    <button id="btn-export" type="button" class="btn btn-primary">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-        <circle cx="12" cy="13" r="4"></circle>
-      </svg>
-      <span>导出截图</span>
-    </button>
+    <div class="header-actions">
+      <button id="btn-clear-all-top" type="button" class="btn btn-danger-outline btn-sm">一键清空</button>
+      <button id="btn-export" type="button" class="btn btn-primary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+        <span>导出截图</span>
+      </button>
+    </div>
   </header>
 
   <main class="app-main">
@@ -914,7 +991,7 @@
       <div class="stage-bar">
         <div class="status-pill">
           <span class="status-dot"></span>
-          <span id="status-summary">共 5 条评论</span>
+          <span id="status-summary">共 1 条评论</span>
         </div>
         <span id="save-status">自动保存已开启</span>
       </div>
@@ -926,37 +1003,48 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg>
         </div>
 
-        <!-- Teacher Header -->
+        <!-- Teacher Header: 3 uniform stacked 2-line cards + vertically centered portrait -->
         <div class="eval-hero">
           <div class="eval-hero-left">
-            <div class="teacher-title-line">
-              <span id="view-teacher-prefix" class="teacher-prefix">教师：</span>
-              <span id="view-teacher-name" class="teacher-name">林知序</span>
+            <!-- Block 1: Teacher Name -->
+            <div class="info-card">
+              <div class="info-head">
+                <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                  <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                </svg>
+                <span id="view-teacher-label" class="info-label">教师姓名</span>
+              </div>
+              <div id="view-teacher-name" class="info-value is-name"></div>
             </div>
 
-            <div class="info-row">
-              <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-                <line x1="8" y1="21" x2="16" y2="21"></line>
-                <line x1="12" y1="17" x2="12" y2="21"></line>
-              </svg>
-              <span id="view-course-label" class="info-label">课程简介</span>
-              <div id="view-course-desc" class="info-value">现代艺术与视觉叙事</div>
+            <!-- Block 2: Course Intro -->
+            <div class="info-card">
+              <div class="info-head">
+                <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                  <line x1="8" y1="21" x2="16" y2="21"></line>
+                  <line x1="12" y1="17" x2="12" y2="21"></line>
+                </svg>
+                <span class="info-label">课程简介</span>
+              </div>
+              <div id="view-course-desc" class="info-value"></div>
             </div>
 
-            <div class="info-row">
-              <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                <circle cx="12" cy="7" r="4"></circle>
-              </svg>
-              <span id="view-bio-label" class="info-label">教师简介</span>
-              <div id="view-teacher-bio" class="info-value">不点名不考勤，期末作业自由发挥</div>
+            <!-- Block 3: Teacher Bio -->
+            <div class="info-card">
+              <div class="info-head">
+                <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span class="info-label">教师简介</span>
+              </div>
+              <div id="view-teacher-bio" class="info-value"></div>
             </div>
           </div>
 
-          <div id="teacher-photo-box" class="teacher-photo-box" title="点击上传教师照片">
-            <!-- Rendered by JS -->
-          </div>
+          <div id="teacher-photo-box" class="teacher-photo-box" title="点击上传教师照片"></div>
         </div>
 
         <!-- Tabs -->
@@ -976,106 +1064,13 @@
     <!-- Controls Sidebar -->
     <aside class="controls-panel">
       <div class="tab-bar">
-        <button data-tab="comments" type="button" class="tab-btn active">评论管理</button>
+        <button data-tab="teacher" type="button" class="tab-btn active">教师与样式</button>
+        <button data-tab="comments" type="button" class="tab-btn">评论管理</button>
         <button data-tab="random" type="button" class="tab-btn">随机生成</button>
-        <button data-tab="teacher" type="button" class="tab-btn">教师与样式</button>
       </div>
 
-      <!-- TAB 1: COMMENTS -->
-      <div id="pane-comments" class="tab-pane">
-        <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">同学评论列表</h2>
-            <button id="btn-add-comment" type="button" class="btn btn-primary btn-sm">+ 添加评论</button>
-          </div>
-          <div class="card-hint">头像默认为匿名头像，点击每条的「头像」可上传自定义图片，昵称、时间、点赞均可自由修改。</div>
-          <div id="comment-ed-list" class="comment-ed-list"></div>
-        </div>
-      </div>
-
-      <!-- TAB 2: RANDOM GENERATORS -->
-      <div id="pane-random" class="tab-pane hidden">
-
-        <!-- Random Date Range -->
-        <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">批量随机生成日期</h2>
-            <span class="card-hint">按时间顺序排布</span>
-          </div>
-
-          <div class="grid-2">
-            <div class="field">
-              <span class="field-label">开始日期</span>
-              <input id="rand-date-start" type="date" class="text-input" />
-            </div>
-            <div class="field">
-              <span class="field-label">结束日期</span>
-              <input id="rand-date-end" type="date" class="text-input" />
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="field">
-              <span class="field-label">排列顺序</span>
-              <select id="rand-date-order" class="select-input">
-                <option value="asc">从早到晚（升序）</option>
-                <option value="desc">从晚到早（降序）</option>
-              </select>
-            </div>
-            <div class="field">
-              <span class="field-label">时间格式</span>
-              <select id="rand-date-fmt" class="select-input">
-                <option value="full">含秒 (HH:mm:ss)</option>
-                <option value="short">不含秒 (HH:mm)</option>
-              </select>
-            </div>
-          </div>
-
-          <button id="btn-gen-dates" type="button" class="btn btn-accent" style="width:100%;">一键随机生成并排序日期</button>
-        </div>
-
-        <!-- Random Likes -->
-        <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">批量随机生成点赞数</h2>
-            <span class="card-hint">自定义区间范围</span>
-          </div>
-
-          <div class="grid-2">
-            <div class="field">
-              <span class="field-label">最小点赞数</span>
-              <input id="rand-like-min" type="number" min="0" max="99999" class="text-input" value="20" />
-            </div>
-            <div class="field">
-              <span class="field-label">最大点赞数</span>
-              <input id="rand-like-max" type="number" min="0" max="99999" class="text-input" value="200" />
-            </div>
-          </div>
-
-          <div class="field">
-            <span class="field-label">排序方式</span>
-            <select id="rand-like-order" class="select-input">
-              <option value="desc">从高到低（热评顺序，推荐）</option>
-              <option value="random">完全随机分布</option>
-            </select>
-          </div>
-
-          <button id="btn-gen-likes" type="button" class="btn btn-accent" style="width:100%;">一键随机生成点赞数</button>
-        </div>
-
-        <!-- Quick All-in-One Random -->
-        <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">全部一键刷新</h2>
-          </div>
-          <div class="card-hint">同时按上方设定的区间重新生成所有评论的日期与点赞数。</div>
-          <button id="btn-gen-both" type="button" class="btn btn-primary" style="width:100%;">一键同时随机日期 + 点赞</button>
-        </div>
-
-      </div>
-
-      <!-- TAB 3: TEACHER & STYLE -->
-      <div id="pane-teacher" class="tab-pane hidden">
+      <!-- TAB 1: TEACHER & STYLE -->
+      <div id="pane-teacher" class="tab-pane">
         <div class="card">
           <div class="card-head">
             <h2 class="card-title">教师与课程信息</h2>
@@ -1084,29 +1079,37 @@
 
           <div class="grid-2">
             <div class="field">
-              <span class="field-label">称呼前缀</span>
-              <input id="in-teacher-prefix" type="text" class="text-input" placeholder="教师：" />
+              <span class="field-label">姓名标签</span>
+              <input id="in-teacher-label" type="text" class="text-input" placeholder="教师姓名" />
             </div>
             <div class="field">
               <span class="field-label">教师姓名</span>
-              <input id="in-teacher-name" type="text" class="text-input" placeholder="输入姓名" />
+              <input id="in-teacher-name" type="text" class="text-input" placeholder="请输入教师姓名" />
             </div>
           </div>
 
           <div class="field">
-            <span class="field-label">课程简介</span>
-            <input id="in-course-desc" type="text" class="text-input" placeholder="例如：生鱼片的挑选与烹饪" />
+            <span class="field-label">课程简介（支持换行）</span>
+            <textarea id="in-course-desc" rows="2" class="textarea-input" placeholder="请输入课程名称或课程简介"></textarea>
           </div>
 
           <div class="field">
             <span class="field-label">教师简介（支持换行）</span>
-            <textarea id="in-teacher-bio" rows="2" class="textarea-input" placeholder="输入教师简介"></textarea>
+            <textarea id="in-teacher-bio" rows="2" class="textarea-input" placeholder="请输入教师简介"></textarea>
           </div>
         </div>
 
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title">页面外观与开关</h2>
+            <h2 class="card-title">外观与头像圆角</h2>
+          </div>
+
+          <div class="field">
+            <div class="field-row">
+              <span class="field-label">右侧头像圆角</span>
+              <span id="photo-radius-val" class="field-val">4px</span>
+            </div>
+            <input id="in-photo-radius" type="range" min="0" max="24" step="2" value="4" class="ui-slider" />
           </div>
 
           <div class="field">
@@ -1147,7 +1150,97 @@
           </div>
         </div>
 
-        <button id="btn-reset-all" type="button" class="btn btn-danger-outline" style="width:100%;">重置默认并清空缓存</button>
+        <button id="btn-reset-all" type="button" class="btn btn-danger-outline" style="width:100%;">一键清除所有内容与缓存</button>
+      </div>
+
+      <!-- TAB 2: COMMENTS -->
+      <div id="pane-comments" class="tab-pane hidden">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">同学评论列表</h2>
+            <button id="btn-add-comment" type="button" class="btn btn-primary btn-sm">+ 添加评论</button>
+          </div>
+          <div class="card-hint">头像默认为简洁匿名头像，点击「上传头像」可替换自定义图片，昵称、时间、点赞均可自由修改。</div>
+          <div id="comment-ed-list" class="comment-ed-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: RANDOM GENERATORS -->
+      <div id="pane-random" class="tab-pane hidden">
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">批量随机生成日期</h2>
+            <span class="card-hint">按时间顺序排布</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <span class="field-label">开始日期</span>
+              <input id="rand-date-start" type="date" class="text-input" />
+            </div>
+            <div class="field">
+              <span class="field-label">结束日期</span>
+              <input id="rand-date-end" type="date" class="text-input" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <span class="field-label">排列顺序</span>
+              <select id="rand-date-order" class="select-input">
+                <option value="asc">从早到晚（升序）</option>
+                <option value="desc">从晚到早（降序）</option>
+              </select>
+            </div>
+            <div class="field">
+              <span class="field-label">时间格式</span>
+              <select id="rand-date-fmt" class="select-input">
+                <option value="full">含秒 (HH:mm:ss)</option>
+                <option value="short">不含秒 (HH:mm)</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="btn-gen-dates" type="button" class="btn btn-accent" style="width:100%;">一键随机生成并排序日期</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">批量随机生成点赞数</h2>
+            <span class="card-hint">自定义区间范围</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <span class="field-label">最小点赞数</span>
+              <input id="rand-like-min" type="number" min="0" max="99999" class="text-input" value="20" />
+            </div>
+            <div class="field">
+              <span class="field-label">最大点赞数</span>
+              <input id="rand-like-max" type="number" min="0" max="99999" class="text-input" value="200" />
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">排序方式</span>
+            <select id="rand-like-order" class="select-input">
+              <option value="desc">从高到低（热评顺序，推荐）</option>
+              <option value="random">完全随机分布</option>
+            </select>
+          </div>
+
+          <button id="btn-gen-likes" type="button" class="btn btn-accent" style="width:100%;">一键随机生成点赞数</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">全部一键刷新</h2>
+          </div>
+          <div class="card-hint">同时按上方设定的区间重新生成所有评论的日期与点赞数。</div>
+          <button id="btn-gen-both" type="button" class="btn btn-primary" style="width:100%;">一键同时随机日期 + 点赞</button>
+        </div>
+
       </div>
     </aside>
 
@@ -1192,7 +1285,7 @@
         <p id="confirm-message" style="margin:0; font-size:13px; color:#52525b;"></p>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
           <button id="btn-confirm-cancel" type="button" class="btn btn-sm">取消</button>
-          <button id="btn-confirm-ok" type="button" class="btn btn-sm" style="background:#dc2626; border-color:#dc2626; color:#fff;">确认</button>
+          <button id="btn-confirm-ok" type="button" class="btn btn-sm" style="background:#dc2626; border-color:#dc2626; color:#fff;">确认清空</button>
         </div>
       </div>
     </div>
@@ -1207,13 +1300,15 @@
       let uid = 1;
       function nextId() { return 'cm_' + (uid++); }
 
-      function createDefaultState() {
+      // Clean blank initial template (no pre-filled mock content to delete!)
+      function createBlankState() {
         return {
-          teacherPrefix: '教师：',
-          teacherName: '林知序',
-          courseDesc: '现代视觉与创意表达',
-          teacherBio: '上课氛围轻松有趣\n不点名，期末大作业自由发挥',
+          teacherLabel: '教师姓名',
+          teacherName: '',
+          courseDesc: '',
+          teacherBio: '',
           teacherPhoto: null,
+          photoRadius: 4,
           tab1: '课程评论',
           tab2: '教学反馈',
           accent: '#35a79c',
@@ -1227,17 +1322,13 @@
           randLikeMax: 200,
           randLikeOrder: 'desc',
           comments: [
-            { id: nextId(), author: '***', avatar: null, time: '2026-01-12 09:24:18', likes: 162, liked: false, body: '不喜欢早八的同学可以选，老师自己也起不来。' },
-            { id: nextId(), author: '***', avatar: null, time: '2026-02-19 20:15:42', likes: 137, liked: false, body: '给分超大方，作业只要认真做基本都是满绩！' },
-            { id: nextId(), author: '***', avatar: null, time: '2026-03-08 14:40:09', likes: 118, liked: false, body: '每节课都会分享很有意思的案例，完全不会犯困。' },
-            { id: nextId(), author: '***', avatar: null, time: '2026-04-22 22:08:51', likes: 86, liked: false, body: '回楼上，确实是这学期选到最值的一门课。' },
-            { id: nextId(), author: '***', avatar: null, time: '2026-05-30 18:52:33', likes: 45, liked: false, body: '强烈推荐！唯一缺点就是太难抢了。' }
+            { id: nextId(), author: '***', avatar: null, time: '', likes: 0, liked: false, body: '' }
           ]
         };
       }
 
-      let state = createDefaultState();
-      const imgCache = new Map(); // 'teacher' or commentId -> HTMLImageElement
+      let state = createBlankState();
+      const imgCache = new Map();
       let activeAvatarCommentId = null;
       let exportScale = 2;
       let latestExportUrl = '';
@@ -1245,10 +1336,10 @@
       let toastTimer = null;
 
       // ---------- IndexedDB + localStorage Persistence ----------
-      const DB_NAME = 'CourseReviewMakerDB_v1';
+      const DB_NAME = 'CourseReviewMakerDB_v2';
       const STORE = 'stateStore';
       const KEY = 'latest';
-      const LS_KEY = 'CourseReviewMakerMeta_v1';
+      const LS_KEY = 'CourseReviewMakerMeta_v2';
       let saveTimer = null;
 
       function openDB() {
@@ -1327,7 +1418,7 @@
           });
         }).catch(function () { return null; }).then(function (saved) {
           if (saved && Array.isArray(saved.comments)) {
-            state = Object.assign(createDefaultState(), saved);
+            state = Object.assign(createBlankState(), saved);
             return true;
           }
           try {
@@ -1335,7 +1426,7 @@
             if (raw) {
               const p = JSON.parse(raw);
               if (p && Array.isArray(p.comments)) {
-                state = Object.assign(createDefaultState(), p);
+                state = Object.assign(createBlankState(), p);
                 return true;
               }
             }
@@ -1348,7 +1439,7 @@
       const el = {
         statusSummary: document.getElementById('status-summary'),
         evalTopbar: document.getElementById('eval-topbar'),
-        viewTeacherPrefix: document.getElementById('view-teacher-prefix'),
+        viewTeacherLabel: document.getElementById('view-teacher-label'),
         viewTeacherName: document.getElementById('view-teacher-name'),
         viewCourseDesc: document.getElementById('view-course-desc'),
         viewTeacherBio: document.getElementById('view-teacher-bio'),
@@ -1373,15 +1464,18 @@
         btnGenLikes: document.getElementById('btn-gen-likes'),
         btnGenBoth: document.getElementById('btn-gen-both'),
 
-        inTeacherPrefix: document.getElementById('in-teacher-prefix'),
+        inTeacherLabel: document.getElementById('in-teacher-label'),
         inTeacherName: document.getElementById('in-teacher-name'),
         inCourseDesc: document.getElementById('in-course-desc'),
         inTeacherBio: document.getElementById('in-teacher-bio'),
         btnUploadTeacher: document.getElementById('btn-upload-teacher'),
+        inPhotoRadius: document.getElementById('in-photo-radius'),
+        photoRadiusVal: document.getElementById('photo-radius-val'),
         inTab1: document.getElementById('in-tab1'),
         inTab2: document.getElementById('in-tab2'),
         toggleTopbar: document.getElementById('toggle-topbar'),
         toggleFab: document.getElementById('toggle-fab'),
+        btnClearAllTop: document.getElementById('btn-clear-all-top'),
         btnResetAll: document.getElementById('btn-reset-all'),
 
         teacherFileInput: document.getElementById('teacher-file-input'),
@@ -1422,11 +1516,14 @@
         pendingConfirm = null;
       }
 
+      // Refined modern anonymous avatar SVG (soft gradient + clean balanced silhouette)
       const ANON_AVATAR_SVG =
-        '<svg viewBox="0 0 40 40" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">' +
-        '<circle cx="20" cy="20" r="20" fill="#89c1df"/>' +
-        '<circle cx="20" cy="15.5" r="6.5" fill="#ffffff"/>' +
-        '<path d="M8.5 34.5 C9.5 27.5 14 24 20 24 C26 24 30.5 27.5 31.5 34.5 Z" fill="#ffffff"/>' +
+        '<svg viewBox="0 0 44 44" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs><linearGradient id="avGrad" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0%" stop-color="#a8d5ec"/><stop offset="100%" stop-color="#76b5d8"/></linearGradient></defs>' +
+        '<circle cx="22" cy="22" r="22" fill="url(#avGrad)"/>' +
+        '<circle cx="22" cy="17.2" r="6.2" fill="#ffffff" fill-opacity="0.95"/>' +
+        '<path d="M10.5 36.2 C11.8 29.4 16.2 26.2 22 26.2 C27.8 26.2 32.2 29.4 33.5 36.2 C30.4 39.2 26.4 41 22 41 C17.6 41 13.6 39.2 10.5 36.2 Z" fill="#ffffff" fill-opacity="0.95"/>' +
         '</svg>';
 
       const THUMB_SVG =
@@ -1491,14 +1588,37 @@
         el.evalFab.classList.toggle('hidden', !state.showFab);
         el.evalComments.classList.toggle('has-fab', state.showFab);
 
-        el.viewTeacherPrefix.textContent = state.teacherPrefix;
-        el.viewTeacherName.textContent = state.teacherName || '未命名';
-        el.viewCourseDesc.textContent = state.courseDesc || '点击右侧填写课程简介';
-        el.viewTeacherBio.textContent = state.teacherBio || '点击右侧填写教师简介';
+        el.viewTeacherLabel.textContent = state.teacherLabel || '教师姓名';
+
+        if (state.teacherName && state.teacherName.trim()) {
+          el.viewTeacherName.textContent = state.teacherName;
+          el.viewTeacherName.classList.remove('is-empty');
+        } else {
+          el.viewTeacherName.textContent = '待填写教师姓名';
+          el.viewTeacherName.classList.add('is-empty');
+        }
+
+        if (state.courseDesc && state.courseDesc.trim()) {
+          el.viewCourseDesc.textContent = state.courseDesc;
+          el.viewCourseDesc.classList.remove('is-empty');
+        } else {
+          el.viewCourseDesc.textContent = '待填写课程简介';
+          el.viewCourseDesc.classList.add('is-empty');
+        }
+
+        if (state.teacherBio && state.teacherBio.trim()) {
+          el.viewTeacherBio.textContent = state.teacherBio;
+          el.viewTeacherBio.classList.remove('is-empty');
+        } else {
+          el.viewTeacherBio.textContent = '待填写教师简介';
+          el.viewTeacherBio.classList.add('is-empty');
+        }
+
         el.viewTab1.textContent = state.tab1 || '课程评论';
         el.viewTab2.textContent = state.tab2 || '教学反馈';
 
-        // Teacher Photo
+        // Teacher Photo with adjustable corner radius
+        el.teacherPhotoBox.style.borderRadius = state.photoRadius + 'px';
         el.teacherPhotoBox.innerHTML = '';
         if (state.teacherPhoto) {
           const img = document.createElement('img');
@@ -1559,7 +1679,7 @@
           authorEl.textContent = c.author || '***';
           const timeEl = document.createElement('div');
           timeEl.className = 'comment-time';
-          timeEl.textContent = c.time || '';
+          timeEl.textContent = c.time || '待填写或随机生成时间';
           meta.appendChild(authorEl);
           meta.appendChild(timeEl);
 
@@ -1578,8 +1698,13 @@
           top.appendChild(likeBtn);
 
           const body = document.createElement('div');
-          body.className = 'comment-body';
-          body.textContent = c.body || '';
+          if (c.body && c.body.trim()) {
+            body.className = 'comment-body';
+            body.textContent = c.body;
+          } else {
+            body.className = 'comment-body is-empty';
+            body.textContent = '在「评论管理」中输入同学评论内容...';
+          }
 
           item.appendChild(top);
           item.appendChild(body);
@@ -1681,7 +1806,6 @@
           head.appendChild(leftGroup);
           head.appendChild(rightGroup);
 
-          // Row: Author + Likes
           const row1 = document.createElement('div');
           row1.className = 'grid-2';
 
@@ -1703,15 +1827,13 @@
           row1.appendChild(inAuthor);
           row1.appendChild(inLikes);
 
-          // Time
           const inTime = document.createElement('input');
           inTime.type = 'text';
           inTime.className = 'text-input';
-          inTime.placeholder = '时间，例如 2026-03-15 21:10:42';
+          inTime.placeholder = '时间，如 2026-03-15 21:10:42（也可在随机生成里批量填）';
           inTime.value = c.time;
           inTime.addEventListener('input', function () { c.time = inTime.value; renderPreview(); scheduleSave(); });
 
-          // Body
           const inBody = document.createElement('textarea');
           inBody.rows = 2;
           inBody.className = 'textarea-input';
@@ -1736,10 +1858,12 @@
         el.randLikeMax.value = state.randLikeMax;
         el.randLikeOrder.value = state.randLikeOrder;
 
-        el.inTeacherPrefix.value = state.teacherPrefix;
+        el.inTeacherLabel.value = state.teacherLabel;
         el.inTeacherName.value = state.teacherName;
         el.inCourseDesc.value = state.courseDesc;
         el.inTeacherBio.value = state.teacherBio;
+        el.inPhotoRadius.value = state.photoRadius;
+        el.photoRadiusVal.textContent = state.photoRadius + 'px';
         el.inTab1.value = state.tab1;
         el.inTab2.value = state.tab2;
         el.toggleTopbar.checked = state.showTopbar;
@@ -1757,7 +1881,7 @@
         renderPreview();
       }
 
-      // ---------- High-Res Native Canvas PNG Export ----------
+      // ---------- Canvas Vector Icons (100% Parity with Live Preview) ----------
       function wrapLines(ctx, text, maxW) {
         const paras = (text || '').split('\n');
         const out = [];
@@ -1789,21 +1913,92 @@
         ctx.closePath();
       }
 
+      // Graduation cap icon for Teacher Name
+      function drawTeacherCapIcon(ctx, x, y) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(0.58, 0.58);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2.1;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(2, 10);
+        ctx.lineTo(12, 5);
+        ctx.lineTo(22, 10);
+        ctx.lineTo(12, 15);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(6, 12);
+        ctx.lineTo(6, 17);
+        ctx.quadraticCurveTo(12, 20.5, 18, 17);
+        ctx.lineTo(18, 12);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(22, 10);
+        ctx.lineTo(22, 16);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Screen/Course icon for Course Intro
+      function drawCourseScreenIcon(ctx, x, y) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(0.58, 0.58);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2.1;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        drawRoundedRect(ctx, 2, 3, 20, 14, 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(8, 21); ctx.lineTo(16, 21);
+        ctx.moveTo(12, 17); ctx.lineTo(12, 21);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // User profile icon for Teacher Bio
+      function drawUserBioIcon(ctx, x, y) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(0.58, 0.58);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2.1;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.arc(12, 7.5, 4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(4, 21);
+        ctx.quadraticCurveTo(4, 15, 12, 15);
+        ctx.quadraticCurveTo(20, 15, 20, 21);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Refined gradient anonymous avatar for Canvas
       function drawAnonAvatar(ctx, cx, cy, r) {
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.fillStyle = '#89c1df';
+        const g = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+        g.addColorStop(0, '#a8d5ec');
+        g.addColorStop(1, '#76b5d8');
+        ctx.fillStyle = g;
         ctx.fill();
         ctx.clip();
 
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = 'rgba(255,255,255,0.95)';
         ctx.beginPath();
-        ctx.arc(cx, cy - r * 0.22, r * 0.33, 0, Math.PI * 2);
+        ctx.arc(cx, cy - r * 0.22, r * 0.28, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.beginPath();
-        ctx.arc(cx, cy + r * 0.82, r * 0.65, Math.PI, Math.PI * 2);
+        ctx.ellipse(cx, cy + r * 0.72, r * 0.56, r * 0.52, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
@@ -1834,58 +2029,64 @@
 
       function generateExportDataUrl(scale) {
         const W = 440;
-        const padX = 18;
+        const padX = 16;
         const font = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif';
         const dummy = document.createElement('canvas');
         const mCtx = dummy.getContext('2d');
 
         let y = 0;
-        const topbarH = state.showTopbar ? 46 : 0;
+        const topbarH = state.showTopbar ? 44 : 0;
         y += topbarH;
 
-        // Measure Hero
-        const photoW = 114;
-        const photoH = 152;
+        // Measure Hero (3 uniform stacked 2-line cards + centered right portrait)
+        const photoW = 112;
+        const photoH = 149;
         const leftW = W - padX * 2 - photoW - 14;
-        const infoTextW = leftW - 84;
+        const cardInnerW = leftW - 22;
 
-        mCtx.font = '600 13px ' + font;
-        const courseLines = wrapLines(mCtx, state.courseDesc || '', infoTextW);
-        const bioLines = wrapLines(mCtx, state.teacherBio || '', infoTextW);
-        const courseBoxH = Math.max(36, courseLines.length * 19 + 16);
-        const bioBoxH = Math.max(36, bioLines.length * 19 + 16);
-        const leftTotalH = 38 + 10 + courseBoxH + 10 + bioBoxH;
-        const heroH = Math.max(photoH, leftTotalH) + 34;
+        mCtx.font = '700 17px ' + font;
+        const nameLines = state.teacherName.trim() ? wrapLines(mCtx, state.teacherName, cardInnerW) : [''];
+        const nameCardH = 16 + 16 + 4 + nameLines.length * 23;
+
+        mCtx.font = '600 13.5px ' + font;
+        const courseLines = state.courseDesc.trim() ? wrapLines(mCtx, state.courseDesc, cardInnerW) : [''];
+        const courseCardH = 16 + 16 + 4 + courseLines.length * 20;
+
+        const bioLines = state.teacherBio.trim() ? wrapLines(mCtx, state.teacherBio, cardInnerW) : [''];
+        const bioCardH = 16 + 16 + 4 + bioLines.length * 20;
+
+        const leftTotalH = nameCardH + 8 + courseCardH + 8 + bioCardH;
+        const heroInnerH = Math.max(photoH, leftTotalH);
+        const heroH = heroInnerH + 32;
 
         const heroY = y;
         y += heroH;
 
         const tabsY = y;
-        const tabsH = 44;
+        const tabsH = 42;
         y += tabsH;
 
         // Measure Comments
         const commentLayouts = [];
-        let cy = y + 8;
+        let cy = y + 6;
         state.comments.forEach(function (c) {
           mCtx.font = '400 14.5px ' + font;
-          const bLines = wrapLines(mCtx, c.body || '', W - padX * 2 - 8);
-          const itemH = 14 + 40 + 10 + Math.max(1, bLines.length) * 22 + 14;
+          const bLines = c.body.trim() ? wrapLines(mCtx, c.body, W - padX * 2 - 4) : [];
+          const itemH = 14 + 38 + 10 + Math.max(1, bLines.length) * 22 + 14;
           commentLayouts.push({ c: c, y: cy, h: itemH, bLines: bLines });
           cy += itemH;
         });
 
-        const bottomPad = state.showFab ? 78 : 26;
+        const bottomPad = state.showFab ? 76 : 24;
         const totalH = Math.ceil(cy + bottomPad);
 
-        // Actual Canvas
+        // Actual High-DPI Canvas
         const canvas = document.createElement('canvas');
         canvas.width = W * scale;
         canvas.height = totalH * scale;
         const ctx = canvas.getContext('2d');
         ctx.scale(scale, scale);
 
-        // Background
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, W, totalH);
 
@@ -1897,83 +2098,65 @@
           ctx.lineWidth = 1;
           ctx.beginPath(); ctx.moveTo(0, topbarH); ctx.lineTo(W, topbarH); ctx.stroke();
 
-          // X icon
           ctx.strokeStyle = '#3f3f46';
           ctx.lineWidth = 2;
           ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.moveTo(18, 17); ctx.lineTo(30, 29);
-          ctx.moveTo(30, 17); ctx.lineTo(18, 29);
+          ctx.moveTo(18, 16); ctx.lineTo(30, 28);
+          ctx.moveTo(30, 16); ctx.lineTo(18, 28);
           ctx.stroke();
 
-          // ... icon
           ctx.fillStyle = '#3f3f46';
           [W - 36, W - 28, W - 20].forEach(function (dx) {
-            ctx.beginPath(); ctx.arc(dx, 23, 2, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(dx, 22, 1.8, 0, Math.PI * 2); ctx.fill();
           });
         }
 
-        // Hero subtle gradient
+        // Hero background
         const grad = ctx.createLinearGradient(0, heroY, 0, heroY + heroH);
         grad.addColorStop(0, '#ffffff');
         grad.addColorStop(1, '#f9fbfa');
         ctx.fillStyle = grad;
         ctx.fillRect(0, heroY, W, heroH);
 
-        // Teacher Name
-        let hy = heroY + 18;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'top';
-        ctx.fillStyle = '#18181b';
-        ctx.font = '700 20px ' + font;
-        const prefix = state.teacherPrefix || '教师：';
-        ctx.fillText(prefix, padX, hy + 2);
-        const prefixW = ctx.measureText(prefix).width;
-        ctx.font = '800 22px ' + font;
-        ctx.fillText(state.teacherName || '', padX + prefixW + 2, hy);
-        hy += 38;
+        // Helper to draw each stacked info card with its icon
+        function drawInfoCard(cardY, cardH, iconFn, labelText, lines, isName) {
+          drawRoundedRect(ctx, padX, cardY, leftW, cardH, 9);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.strokeStyle = '#edf1f0';
+          ctx.lineWidth = 1;
+          ctx.stroke();
 
-        // Course Intro Card
-        drawRoundedRect(ctx, padX, hy, leftW, courseBoxH, 10);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-        ctx.strokeStyle = '#eef2f1';
-        ctx.lineWidth = 1;
-        ctx.stroke();
+          iconFn(ctx, padX + 11, cardY + 8);
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillStyle = '#71717a';
+          ctx.font = '600 11px ' + font;
+          ctx.fillText(labelText, padX + 30, cardY + 9);
 
-        ctx.fillStyle = '#6b7280';
-        ctx.font = '600 12px ' + font;
-        ctx.fillText('课程简介', padX + 12, hy + 10);
-        ctx.fillStyle = '#1f2937';
-        ctx.font = '600 13px ' + font;
-        courseLines.forEach(function (line, i) {
-          ctx.fillText(line, padX + 70, hy + 9 + i * 19);
-        });
-        hy += courseBoxH + 10;
+          ctx.fillStyle = isName ? '#111827' : '#18181b';
+          ctx.font = isName ? ('700 17px ' + font) : ('600 13.5px ' + font);
+          const lineH = isName ? 23 : 20;
+          lines.forEach(function (line, i) {
+            if (line) ctx.fillText(line, padX + 11, cardY + 28 + i * lineH);
+          });
+        }
 
-        // Bio Card
-        drawRoundedRect(ctx, padX, hy, leftW, bioBoxH, 10);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-        ctx.strokeStyle = '#eef2f1';
-        ctx.lineWidth = 1;
-        ctx.stroke();
+        // Vertically center left stack & right portrait inside heroInnerH
+        let ly = heroY + 16 + (heroInnerH - leftTotalH) / 2;
+        drawInfoCard(ly, nameCardH, drawTeacherCapIcon, state.teacherLabel || '教师姓名', nameLines, true);
+        ly += nameCardH + 8;
+        drawInfoCard(ly, courseCardH, drawCourseScreenIcon, '课程简介', courseLines, false);
+        ly += courseCardH + 8;
+        drawInfoCard(ly, bioCardH, drawUserBioIcon, '教师简介', bioLines, false);
 
-        ctx.fillStyle = '#6b7280';
-        ctx.font = '600 12px ' + font;
-        ctx.fillText('教师简介', padX + 12, hy + 10);
-        ctx.fillStyle = '#1f2937';
-        ctx.font = '600 13px ' + font;
-        bioLines.forEach(function (line, i) {
-          ctx.fillText(line, padX + 70, hy + 9 + i * 19);
-        });
-
-        // Right Teacher Photo
+        // Right Teacher Photo (vertically centered & exact state.photoRadius)
         const px = W - padX - photoW;
-        const py = heroY + 18;
+        const py = heroY + 16 + (heroInnerH - photoH) / 2;
         ctx.save();
-        drawRoundedRect(ctx, px, py, photoW, photoH, 10);
-        ctx.fillStyle = '#e9eef2';
+        drawRoundedRect(ctx, px, py, photoW, photoH, state.photoRadius);
+        ctx.fillStyle = '#edf2f5';
         ctx.fill();
         ctx.clip();
 
@@ -1989,11 +2172,11 @@
           }
           ctx.drawImage(tImg, dx, dy, dw, dh);
         } else {
-          drawAnonAvatar(ctx, px + photoW / 2, py + photoH / 2, 30);
+          drawAnonAvatar(ctx, px + photoW / 2, py + photoH / 2, 28);
         }
         ctx.restore();
 
-        drawRoundedRect(ctx, px, py, photoW, photoH, 10);
+        drawRoundedRect(ctx, px, py, photoW, photoH, state.photoRadius);
         ctx.strokeStyle = '#e2e8f0';
         ctx.lineWidth = 1;
         ctx.stroke();
@@ -2014,9 +2197,8 @@
         ctx.fillStyle = '#71717a';
         ctx.fillText(state.tab2 || '教学反馈', W * 0.75, tabsY + tabsH / 2);
 
-        // Active underline
         ctx.fillStyle = state.accent;
-        drawRoundedRect(ctx, W * 0.08, tabsY + tabsH - 3, W * 0.34, 3, 2);
+        drawRoundedRect(ctx, W * 0.08, tabsY + tabsH - 2.5, W * 0.34, 2.5, 2);
         ctx.fill();
 
         // Comments
@@ -2043,7 +2225,6 @@
             drawAnonAvatar(ctx, avCx, avCy, avR);
           }
 
-          // Author & Time
           ctx.textAlign = 'left';
           ctx.textBaseline = 'top';
           ctx.fillStyle = '#27272a';
@@ -2054,7 +2235,6 @@
           ctx.font = '400 12px ' + font;
           ctx.fillText(c.time || '', padX + 48, topY + 21);
 
-          // Likes
           const likeColor = c.liked ? state.accent : '#52525b';
           const likeStr = String(c.likes || 0);
           ctx.font = '600 13px ' + font;
@@ -2064,15 +2244,13 @@
           ctx.fillText(likeStr, W - padX, topY + 9);
           drawThumbIcon(ctx, W - padX - likeW - 20, topY + 7, likeColor);
 
-          // Body
           ctx.textAlign = 'left';
           ctx.fillStyle = '#18181b';
           ctx.font = '400 14.5px ' + font;
           cl.bLines.forEach(function (line, i) {
-            ctx.fillText(line, padX + 4, topY + 48 + i * 22);
+            ctx.fillText(line, padX + 2, topY + 48 + i * 22);
           });
 
-          // Divider
           if (idx < commentLayouts.length - 1) {
             ctx.strokeStyle = '#f1f3f5';
             ctx.lineWidth = 1;
@@ -2110,6 +2288,41 @@
         return canvas.toDataURL('image/png');
       }
 
+      // ---------- Anti-Accidental-Touch Slider Helper ----------
+      function enhanceSliders() {
+        document.querySelectorAll('input[type="range"].ui-slider').forEach(function (slider) {
+          if (slider.parentElement && slider.parentElement.classList.contains('slider-guard-wrap')) return;
+          const wrap = document.createElement('div');
+          wrap.className = 'slider-guard-wrap';
+          slider.parentNode.insertBefore(wrap, slider);
+          const step = parseFloat(slider.step) || 1;
+          const min = parseFloat(slider.min);
+          const max = parseFloat(slider.max);
+
+          const btnDec = document.createElement('button');
+          btnDec.type = 'button';
+          btnDec.className = 'slider-step-btn';
+          btnDec.textContent = '−';
+          btnDec.addEventListener('click', function () {
+            slider.value = Math.max(min, parseFloat(slider.value) - step);
+            slider.dispatchEvent(new Event('input', { bubbles: true }));
+          });
+
+          const btnInc = document.createElement('button');
+          btnInc.type = 'button';
+          btnInc.className = 'slider-step-btn';
+          btnInc.textContent = '+';
+          btnInc.addEventListener('click', function () {
+            slider.value = Math.min(max, parseFloat(slider.value) + step);
+            slider.dispatchEvent(new Event('input', { bubbles: true }));
+          });
+
+          wrap.appendChild(btnDec);
+          wrap.appendChild(slider);
+          wrap.appendChild(btnInc);
+        });
+      }
+
       // ---------- Event Listeners ----------
       document.querySelectorAll('.tab-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -2117,29 +2330,27 @@
           document.querySelectorAll('.tab-btn').forEach(function (b) {
             b.classList.toggle('active', b.dataset.tab === t);
           });
-          ['comments', 'random', 'teacher'].forEach(function (name) {
+          ['teacher', 'comments', 'random'].forEach(function (name) {
             document.getElementById('pane-' + name).classList.toggle('hidden', name !== t);
           });
         });
       });
 
       el.btnAddComment.addEventListener('click', function () {
-        const nowStr = formatDateObj(new Date(), state.randDateFmt === 'full');
         state.comments.push({
           id: nextId(),
           author: '***',
           avatar: null,
-          time: nowStr,
-          likes: Math.floor(Math.random() * 80) + 10,
+          time: '',
+          likes: 0,
           liked: false,
-          body: '在这里输入新的课程评价内容...'
+          body: ''
         });
         renderAll();
         scheduleSave();
-        showToast('已添加一条新评论');
+        showToast('已添加一条空白评论');
       });
 
-      // Random bindings
       el.randDateStart.addEventListener('change', function () { state.randDateStart = el.randDateStart.value; scheduleSave(); });
       el.randDateEnd.addEventListener('change', function () { state.randDateEnd = el.randDateEnd.value; scheduleSave(); });
       el.randDateOrder.addEventListener('change', function () { state.randDateOrder = el.randDateOrder.value; scheduleSave(); });
@@ -2172,10 +2383,16 @@
       });
 
       // Teacher & Style bindings
-      el.inTeacherPrefix.addEventListener('input', function () { state.teacherPrefix = el.inTeacherPrefix.value; renderPreview(); scheduleSave(); });
+      el.inTeacherLabel.addEventListener('input', function () { state.teacherLabel = el.inTeacherLabel.value; renderPreview(); scheduleSave(); });
       el.inTeacherName.addEventListener('input', function () { state.teacherName = el.inTeacherName.value; renderPreview(); scheduleSave(); });
       el.inCourseDesc.addEventListener('input', function () { state.courseDesc = el.inCourseDesc.value; renderPreview(); scheduleSave(); });
       el.inTeacherBio.addEventListener('input', function () { state.teacherBio = el.inTeacherBio.value; renderPreview(); scheduleSave(); });
+      el.inPhotoRadius.addEventListener('input', function () {
+        state.photoRadius = parseInt(el.inPhotoRadius.value, 10);
+        el.photoRadiusVal.textContent = state.photoRadius + 'px';
+        renderPreview();
+        scheduleSave();
+      });
       el.inTab1.addEventListener('input', function () { state.tab1 = el.inTab1.value; renderPreview(); scheduleSave(); });
       el.inTab2.addEventListener('input', function () { state.tab2 = el.inTab2.value; renderPreview(); scheduleSave(); });
       el.toggleTopbar.addEventListener('change', function () { state.showTopbar = el.toggleTopbar.checked; renderPreview(); scheduleSave(); });
@@ -2236,17 +2453,20 @@
         reader.readAsDataURL(f);
       });
 
-      // Reset
-      el.btnResetAll.addEventListener('click', function () {
-        openConfirm('重置并清空缓存', '确定要恢复默认示例数据并清空浏览器本地缓存吗？', function () {
+      // One-Click Clear All Content
+      function handleClearAll() {
+        openConfirm('一键清除所有内容', '确定要清空教师信息、照片、全部评论以及本地缓存，恢复为空白模板吗？', function () {
           imgCache.clear();
-          state = createDefaultState();
+          state = createBlankState();
           clearStorage().then(function () {
             renderAll();
-            showToast('已重置默认数据');
+            showToast('已清空所有内容');
           });
         });
-      });
+      }
+      el.btnClearAllTop.addEventListener('click', handleClearAll);
+      el.btnResetAll.addEventListener('click', handleClearAll);
+
       el.btnConfirmX.addEventListener('click', closeConfirm);
       el.btnConfirmCancel.addEventListener('click', closeConfirm);
       el.btnConfirmOk.addEventListener('click', function () {
@@ -2289,6 +2509,7 @@
       });
 
       // Boot
+      enhanceSliders();
       loadSaved().then(function (restored) {
         renderAll();
         if (restored) {
