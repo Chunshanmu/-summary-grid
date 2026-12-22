@@ -1,0 +1,4325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>总结表格制作器 · 自由拼图排版</title>
+  <style>
+    :root {
+      --ui-bg: #f3f4f6;
+      --ui-surface: #ffffff;
+      --ui-surface-2: #f8f9fb;
+      --ui-border: #e5e7eb;
+      --ui-border-strong: #d1d5db;
+      --ui-text: #18181b;
+      --ui-text-muted: #71717a;
+      --ui-accent: #18181b;
+      --ui-danger: #dc2626;
+      --ui-radius: 14px;
+      --ui-radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--ui-bg);
+      color: var(--ui-text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Inter", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 99px; }
+
+    /* Top Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 54px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--ui-border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: #18181b;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #18181b;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--ui-text-muted);
+      margin: 0;
+      display: none;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--ui-border-strong);
+      background: #fff;
+      color: #27272a;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .btn:hover { background: #f4f4f5; }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: #18181b;
+      border-color: #18181b;
+      color: #fff;
+    }
+    .btn-primary:hover { background: #27272a; }
+
+    .btn-danger-outline {
+      border-color: #fecaca;
+      color: var(--ui-danger);
+      background: #fff;
+    }
+    .btn-danger-outline:hover { background: #fef2f2; }
+
+    .btn-sm {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-text-hide-mobile { display: none; }
+
+    /* Workspace Layout: Mobile stacked (preview top, controls bottom), Desktop split */
+    .app-main {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 54px);
+    }
+
+    /* Preview Stage */
+    .preview-stage {
+      background-color: #eaedf2;
+      background-image: radial-gradient(rgba(0, 0, 0, 0.06) 1px, transparent 1px);
+      background-size: 16px 16px;
+      padding: 14px 12px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      order: 1;
+    }
+
+    .stage-bar {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 11px;
+      color: #52525b;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .save-badge {
+      color: #71717a;
+      font-size: 11px;
+    }
+
+    /* Poster Container */
+    .poster-wrapper {
+      width: 100%;
+      max-width: 780px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+      transition: background-color 0.2s ease;
+      user-select: none;
+    }
+
+    .poster-inner {
+      padding: 28px 18px 32px;
+    }
+
+    .poster-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .poster-editable,
+    .poster-input {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      outline: none;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .poster-editable:hover,
+    .poster-input:hover {
+      border-color: rgba(128, 128, 128, 0.32);
+    }
+
+    .poster-input:focus {
+      border-color: #3b82f6;
+      background-color: rgba(59, 130, 246, 0.08);
+    }
+
+    .poster-wrap-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .poster-title-display {
+      width: 100%;
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      cursor: text;
+      line-height: 1.26;
+    }
+
+    .poster-title-input {
+      width: 100%;
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      line-height: 1.26;
+    }
+
+    .poster-subtitle-wrap {
+      margin-top: 6px;
+    }
+
+    .poster-subtitle-display,
+    .poster-subtitle-input {
+      width: 100%;
+      text-align: center;
+      font-weight: 500;
+      padding: 2px 6px;
+      cursor: text;
+      line-height: 1.35;
+    }
+
+    /* Filler Row */
+    .poster-meta {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .poster-meta.align-left { justify-content: flex-start; }
+    .poster-meta.align-center { justify-content: center; }
+    .poster-meta.align-right { justify-content: flex-end; }
+
+    .filler-label {
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .filler-input {
+      width: 150px;
+      max-width: 65%;
+      padding: 2px 6px;
+    }
+
+    .filler-input.has-underline {
+      border-bottom: 1.5px solid currentColor;
+      border-radius: 0;
+    }
+
+    /* Dynamic Grid */
+    .poster-grid {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .poster-row {
+      display: flex;
+      align-items: flex-start;
+    }
+
+    .poster-cell {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .cell-box {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: box-shadow 0.15s;
+    }
+
+    .cell-box.drag-over {
+      outline: 3px dashed #3b82f6 !important;
+      outline-offset: -3px;
+    }
+
+    .cell-box img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .cell-hint {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      opacity: 0.34;
+      pointer-events: none;
+      padding: 6px;
+      text-align: center;
+      transition: opacity 0.15s;
+    }
+
+    .cell-box:hover .cell-hint { opacity: 0.68; }
+
+    .cell-hint span {
+      font-size: 10px;
+      font-weight: 500;
+    }
+
+    .cell-box.is-selected {
+      box-shadow: 0 0 0 2.5px #3b82f6, 0 6px 18px rgba(59, 130, 246, 0.28);
+    }
+
+    .cell-del-corner {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      z-index: 4;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(24, 24, 27, 0.68);
+      color: #ffffff;
+      font-size: 14px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .cell-del-corner:hover {
+      background: rgba(220, 38, 38, 0.92);
+      transform: scale(1.08);
+    }
+
+    /* Floating Bottom Image Adjustment Bar */
+    .img-editor-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      z-index: 65;
+      width: calc(100% - 20px);
+      max-width: 480px;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--ui-border-strong);
+      border-radius: 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.18);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .img-ed-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .img-ed-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .img-ed-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .img-ed-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .img-ed-label {
+      width: 34px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #52525b;
+      flex-shrink: 0;
+    }
+
+    .img-ed-val {
+      width: 38px;
+      text-align: right;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #71717a;
+      flex-shrink: 0;
+    }
+
+    .dir-btn {
+      width: 28px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--ui-border-strong);
+      background: #fff;
+      color: #18181b;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dir-btn:hover { background: #f4f4f5; }
+    .dir-btn:active { transform: scale(0.94); }
+
+    .caption-wrap { width: 100%; }
+    .caption-display {
+      width: 100%;
+      text-align: center;
+      padding: 2px 2px;
+      cursor: text;
+      line-height: 1.38;
+    }
+
+    .caption-textarea {
+      width: 100%;
+      text-align: center;
+      padding: 2px 4px;
+      line-height: 1.38;
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid #3b82f6;
+      border-radius: 4px;
+      outline: none;
+      resize: none;
+      overflow: hidden;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    /* Stacked Footer ("想说的话") */
+    .poster-footer {
+      margin-top: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-title-display {
+      display: inline-block;
+      min-width: 80px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 2px 4px;
+      cursor: text;
+    }
+
+    .footer-title-input {
+      width: 100%;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 2px 4px;
+    }
+
+    .footer-box {
+      width: 100%;
+      padding: 12px 14px;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .footer-textarea {
+      width: 100%;
+      height: 100%;
+      min-height: inherit;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    /* Controls Sidebar / Bottom Sheet */
+    .controls-panel {
+      background: var(--ui-bg);
+      padding: 12px 12px 32px;
+      order: 2;
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--ui-border);
+      background: #fff;
+      color: #52525b;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: #18181b;
+      border-color: #18181b;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .tab-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: var(--ui-radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #18181b;
+      margin: 0;
+    }
+
+    .card-hint {
+      font-size: 11px;
+      color: var(--ui-text-muted);
+    }
+
+    /* Layout Preset Buttons */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .preset-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--ui-border-strong);
+      background: #fff;
+      color: #18181b;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .preset-btn:hover {
+      border-color: #18181b;
+      background: #fafafa;
+    }
+
+    .preset-btn.active {
+      border-color: #18181b;
+      background: #18181b;
+      color: #fff;
+    }
+
+    .preset-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .preset-desc {
+      font-size: 11px;
+      opacity: 0.68;
+    }
+
+    /* Color Scheme Preset Grid */
+    .scheme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .scheme-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--ui-border);
+      background: #fff;
+      color: #27272a;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .scheme-btn:hover {
+      border-color: #18181b;
+      background: #fafafa;
+    }
+
+    .scheme-btn.active {
+      border-color: #18181b;
+      box-shadow: inset 0 0 0 1px #18181b;
+      background: #fafafa;
+    }
+
+    .scheme-dots {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .scheme-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+    }
+
+    .scheme-dot + .scheme-dot {
+      margin-left: -5px;
+    }
+
+    .scheme-label {
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Segmented buttons */
+    .seg-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .seg-btn {
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--ui-border-strong);
+      background: #fff;
+      color: #3f3f46;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn.active {
+      background: #18181b;
+      border-color: #18181b;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Row Manager */
+    .rows-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .row-item {
+      border: 1px solid var(--ui-border);
+      background: var(--ui-surface-2);
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .row-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .row-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #27272a;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--ui-border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .stepper button {
+      width: 28px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 700;
+      color: #27272a;
+      cursor: pointer;
+    }
+
+    .stepper button:hover:not(:disabled) { background: #f4f4f5; }
+    .stepper button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .stepper span {
+      min-width: 42px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .row-del-btn {
+      width: 26px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      color: #a1a1aa;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .row-del-btn:hover:not(:disabled) { color: var(--ui-danger); background: #fef2f2; }
+    .row-del-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+
+    .row-item-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ui-text-muted);
+    }
+
+    .mini-select {
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--ui-border-strong);
+      background: #fff;
+      font-size: 11px;
+      color: #27272a;
+      outline: none;
+    }
+
+    /* Form Fields & Sliders & Toggles */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #3f3f46;
+    }
+
+    .field-val {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--ui-text-muted);
+    }
+
+    .text-input,
+    .textarea-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--ui-border-strong);
+      background: #fff;
+      font-size: 13px;
+      color: #18181b;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .text-input:focus,
+    .textarea-input:focus {
+      border-color: #18181b;
+    }
+
+    .textarea-input {
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    /* Anti-Accidental-Touch Range Slider */
+    .slider-guard-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .slider-step-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--ui-border-strong);
+      background: #fff;
+      color: #27272a;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .slider-step-btn:hover { background: #f4f4f5; }
+    .slider-step-btn:active { transform: scale(0.94); }
+
+    input[type="range"].ui-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      width: 100%;
+      height: 6px;
+      background: #e4e4e7;
+      border-radius: 99px;
+      outline: none;
+      pointer-events: none;
+      touch-action: pan-y;
+    }
+
+    input[type="range"].ui-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      pointer-events: auto;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #18181b;
+      border: 2.5px solid #fff;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.28);
+      cursor: grab;
+      touch-action: none;
+    }
+
+    input[type="range"].ui-slider::-moz-range-thumb {
+      pointer-events: auto;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #18181b;
+      border: 2.5px solid #fff;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.28);
+      cursor: grab;
+    }
+
+    /* Custom Toggle Switch */
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #52525b;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 34px;
+      height: 20px;
+      display: inline-block;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: #d4d4d8;
+      border-radius: 99px;
+      transition: background 0.18s;
+    }
+
+    .toggle-track::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.18s;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .toggle-switch input:checked + .toggle-track {
+      background: #18181b;
+    }
+
+    .toggle-switch input:checked + .toggle-track::after {
+      transform: translateX(14px);
+    }
+
+    /* Color Swatch Buttons */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--ui-border);
+      background: #fff;
+      color: #27272a;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .swatch-btn:hover {
+      border-color: #a1a1aa;
+      background: #fafafa;
+    }
+
+    .swatch-preview {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      background-image:
+        linear-gradient(45deg, #d4d4d8 25%, transparent 25%),
+        linear-gradient(-45deg, #d4d4d8 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #d4d4d8 75%),
+        linear-gradient(-45deg, transparent 75%, #d4d4d8 75%);
+      background-size: 8px 8px;
+      background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+    }
+
+    .swatch-fill {
+      position: absolute;
+      inset: 0;
+    }
+
+    .action-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    /* Custom Color Picker Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+      width: 100%;
+      max-width: 320px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-card.wide {
+      max-width: 560px;
+      max-height: 86vh;
+      max-height: 86dvh;
+    }
+
+    .modal-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--ui-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .modal-sub {
+      font-size: 11px;
+      color: var(--ui-text-muted);
+      margin: 2px 0 0;
+    }
+
+    .modal-close {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: #71717a;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover { background: #f4f4f5; color: #18181b; }
+
+    .cp-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* SV Panel */
+    .cp-sv-box {
+      position: relative;
+      width: 100%;
+      height: 155px;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: crosshair;
+      touch-action: none;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .cp-sv-white {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, #ffffff, rgba(255, 255, 255, 0));
+    }
+
+    .cp-sv-black {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, #000000, rgba(0, 0, 0, 0));
+    }
+
+    .cp-sv-thumb {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2.5px solid #fff;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.3);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    /* Hue & Alpha Bars */
+    .cp-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cp-bar {
+      position: relative;
+      width: 100%;
+      height: 14px;
+      border-radius: 99px;
+      cursor: pointer;
+      touch-action: none;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .cp-hue-bar {
+      background: linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
+    }
+
+    .cp-alpha-bar {
+      background-image:
+        linear-gradient(45deg, #d4d4d8 25%, transparent 25%),
+        linear-gradient(-45deg, #d4d4d8 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #d4d4d8 75%),
+        linear-gradient(-45deg, transparent 75%, #d4d4d8 75%);
+      background-size: 8px 8px;
+      background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+    }
+
+    .cp-alpha-grad {
+      position: absolute;
+      inset: 0;
+      border-radius: 99px;
+    }
+
+    .cp-bar-thumb {
+      position: absolute;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid #18181b;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .cp-inputs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cp-inputs .swatch-preview {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+    }
+
+    .cp-hex-input {
+      flex: 1;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--ui-border-strong);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      outline: none;
+    }
+
+    .cp-alpha-input {
+      width: 68px;
+      height: 32px;
+      padding: 0 6px;
+      border-radius: 8px;
+      border: 1px solid var(--ui-border-strong);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      text-align: center;
+      outline: none;
+    }
+
+    .cp-presets {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+    }
+
+    .cp-preset-dot {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .cp-preset-dot:hover { transform: scale(1.12); }
+
+    /* Export Preview Modal */
+    .export-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px;
+      background: #f4f4f5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .export-body img {
+      max-width: 100%;
+      height: auto;
+      flex-shrink: 0;
+      display: block;
+      margin: 0 auto;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    }
+
+    .export-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--ui-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .scale-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ui-text-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      padding: 8px 16px;
+      border-radius: 99px;
+      background: rgba(24, 24, 27, 0.94);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .toast.show { opacity: 1; }
+    .hidden { display: none !important; }
+
+    /* Desktop Responsive Layout */
+    @media (min-width: 960px) {
+      .brand-sub { display: block; }
+      .btn-text-hide-mobile { display: inline; }
+
+      .app-main {
+        flex-direction: row;
+        align-items: stretch;
+      }
+
+      .controls-panel {
+        order: 1;
+        width: 380px;
+        flex-shrink: 0;
+        height: calc(100vh - 54px);
+        position: sticky;
+        top: 54px;
+        overflow-y: auto;
+        border-right: 1px solid var(--ui-border);
+        background: #f8f9fb;
+        padding: 14px;
+      }
+
+      .preview-stage {
+        order: 2;
+        flex: 1;
+        padding: 28px 32px 48px;
+        overflow-y: auto;
+      }
+
+      .poster-inner {
+        padding: 40px 42px 44px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+        </svg>
+      </div>
+      <div style="min-width:0;">
+        <h1 class="brand-title">总结表格制作器</h1>
+        <p class="brand-sub">排版与配色独立切换 · 自动本地保存 · 一键高清导出</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="btn-batch-upload" type="button" class="btn" title="批量上传图片">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <span class="btn-text-hide-mobile">批量传图</span>
+      </button>
+
+      <button id="btn-export" type="button" class="btn btn-primary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+        <span>导出截图</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+
+    <!-- Live Poster Stage -->
+    <section class="preview-stage">
+      <div class="stage-bar">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span id="status-summary">共 3 行 · 12 格 · 已上传 0 张</span>
+        </div>
+        <span id="save-status" class="save-badge">自动保存已开启</span>
+      </div>
+
+      <div id="poster-wrapper" class="poster-wrapper">
+        <div id="poster-inner" class="poster-inner">
+
+          <!-- Big Title & Subtitle -->
+          <div class="poster-header">
+            <div id="poster-title-display" class="poster-editable poster-wrap-text poster-title-display" title="点击编辑大标题"></div>
+            <input id="poster-title-input" type="text" class="poster-input poster-title-input hidden" placeholder="输入大标题，用[词]局部变色" />
+
+            <div id="poster-subtitle-wrap" class="poster-subtitle-wrap">
+              <div id="poster-subtitle-display" class="poster-editable poster-wrap-text poster-subtitle-display" title="点击编辑副标题"></div>
+              <input id="poster-subtitle-input" type="text" class="poster-input poster-subtitle-input hidden" placeholder="输入副标题" />
+            </div>
+          </div>
+
+          <!-- Filler Only -->
+          <div id="poster-meta" class="poster-meta align-left">
+            <span id="filler-label-view" class="filler-label"></span>
+            <input id="filler-val-inline" type="text" class="poster-input filler-input has-underline" placeholder="点击填写" />
+          </div>
+
+          <!-- Grid -->
+          <div id="poster-grid" class="poster-grid"></div>
+
+          <!-- Stacked Footer -->
+          <div id="poster-footer" class="poster-footer">
+            <div>
+              <div id="poster-footer-title-display" class="poster-editable poster-wrap-text footer-title-display" title="点击修改小标题"></div>
+              <input id="poster-footer-title-input" type="text" class="poster-input footer-title-input hidden" placeholder="想说的话" />
+            </div>
+            <div id="poster-footer-box" class="footer-box">
+              <textarea id="poster-footer-text" class="footer-textarea" placeholder="写下你想说的话、总结或备注..."></textarea>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls Panel -->
+    <aside class="controls-panel">
+      <div class="tab-bar">
+        <button data-tab="layout" type="button" class="tab-btn active">排版格子</button>
+        <button data-tab="text" type="button" class="tab-btn">标题与文字</button>
+        <button data-tab="style" type="button" class="tab-btn">配色风格</button>
+      </div>
+
+      <!-- TAB 1: LAYOUT -->
+      <div id="pane-layout" class="tab-pane">
+
+        <!-- Pure Layout Presets (Keep Current Colors!) -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">排版模板</h2>
+            <span class="card-hint">仅切换排版，保留当前配色</span>
+          </div>
+          <div class="preset-grid">
+            <button data-layout="annual-12" type="button" class="preset-btn active">
+              <span class="preset-name">年度 12 月总结</span>
+              <span class="preset-desc">3×4 · 一月至十二月</span>
+            </button>
+            <button data-layout="annotated-grid" type="button" class="preset-btn">
+              <span class="preset-name">带小标注排版</span>
+              <span class="preset-desc">2×4 · 主标题 + 小描述</span>
+            </button>
+            <button data-layout="weekly-7" type="button" class="preset-btn">
+              <span class="preset-name">一周 7 天总结</span>
+              <span class="preset-desc">4+3 居中 · 周一至周日</span>
+            </button>
+            <button data-layout="grid-9" type="button" class="preset-btn">
+              <span class="preset-name">九宫格</span>
+              <span class="preset-desc">3×3 · 经典正方形九格</span>
+            </button>
+            <button data-layout="seasons-4" type="button" class="preset-btn">
+              <span class="preset-name">四季 / 四宫格</span>
+              <span class="preset-desc">2×2 · 春夏秋冬大格</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Row Manager -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">行数与每行格子数</h2>
+            <button id="btn-add-row" type="button" class="btn btn-primary btn-sm">+ 添加一行</button>
+          </div>
+          <div id="rows-list" class="rows-list"></div>
+        </div>
+
+        <!-- Uneven Row Alignment -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">不同列数行对齐方式</h2>
+            <span class="card-hint">如 4格 + 3格</span>
+          </div>
+          <div class="seg-grid-3">
+            <button data-align="center" type="button" class="align-btn seg-btn active">等宽居中</button>
+            <button data-align="left" type="button" class="align-btn seg-btn">等宽左对齐</button>
+            <button data-align="stretch" type="button" class="align-btn seg-btn">每行撑满</button>
+          </div>
+          <div id="align-desc" class="card-hint">所有格子保持相同宽度，格数较少的行自动居中对齐，视觉最平衡。</div>
+        </div>
+
+        <!-- Aspect Ratio & Gap -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">全局格子比例与间距</h2>
+          </div>
+          <div class="seg-grid-3">
+            <button data-ratio="1:1" type="button" class="ratio-btn seg-btn">1:1 正方</button>
+            <button data-ratio="3:4" type="button" class="ratio-btn seg-btn active">3:4 竖图</button>
+            <button data-ratio="4:3" type="button" class="ratio-btn seg-btn">4:3 横图</button>
+            <button data-ratio="2:3" type="button" class="ratio-btn seg-btn">2:3 海报</button>
+            <button data-ratio="16:9" type="button" class="ratio-btn seg-btn">16:9 宽屏</button>
+            <button data-ratio="9:16" type="button" class="ratio-btn seg-btn">9:16 长竖</button>
+          </div>
+
+          <div class="field" style="margin-top:4px;">
+            <div class="field-row">
+              <span class="field-label">格子间距</span>
+              <span id="gap-val" class="field-val">16px</span>
+            </div>
+            <input id="input-gap" type="range" min="8" max="32" step="2" value="16" class="ui-slider" />
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TAB 2: TEXT & SIZES -->
+      <div id="pane-text" class="tab-pane hidden">
+
+        <!-- Title & Subtitle -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">大标题与副标题</h2>
+          </div>
+
+          <div class="field">
+            <span class="field-label">大标题（用 [重点词] 可局部变色）</span>
+            <input id="input-title" type="text" class="text-input" placeholder="例如：年度总结" />
+          </div>
+
+          <div class="field">
+            <div class="field-row">
+              <span class="field-label">大标题字号</span>
+              <span id="title-size-val" class="field-val">38px</span>
+            </div>
+            <input id="input-title-size" type="range" min="20" max="64" step="2" value="38" class="ui-slider" />
+          </div>
+
+          <div class="field">
+            <span class="field-label">快速高亮大标题字词（可选）</span>
+            <input id="input-title-highlight" type="text" class="text-input" placeholder="输入想单独变色的字，如：年度" />
+          </div>
+
+          <div class="field" style="padding-top:6px; border-top:1px solid var(--ui-border);">
+            <div class="field-row">
+              <span class="field-label">副标题</span>
+              <label class="toggle-label">
+                <span>显示</span>
+                <span class="toggle-switch">
+                  <input id="toggle-subtitle" type="checkbox" />
+                  <span class="toggle-track"></span>
+                </span>
+              </label>
+            </div>
+            <input id="input-subtitle" type="text" class="text-input" placeholder="可选副标题说明" />
+            <div class="field-row" style="margin-top:4px;">
+              <span class="field-label">副标题字号</span>
+              <span id="subtitle-size-val" class="field-val">15px</span>
+            </div>
+            <input id="input-subtitle-size" type="range" min="11" max="26" step="1" value="15" class="ui-slider" />
+          </div>
+        </div>
+
+        <!-- Filler Settings -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">填表人信息</h2>
+            <label class="toggle-label">
+              <span>显示</span>
+              <span class="toggle-switch">
+                <input id="toggle-meta" type="checkbox" />
+                <span class="toggle-track"></span>
+              </span>
+            </label>
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <input id="input-filler-label" type="text" class="text-input" style="width:92px; flex-shrink:0;" placeholder="填表人：" />
+            <input id="input-filler-val" type="text" class="text-input" placeholder="填写你的名字" />
+          </div>
+
+          <div class="field">
+            <div class="field-row">
+              <span class="field-label">填表人字号</span>
+              <span id="filler-size-val" class="field-val">14px</span>
+            </div>
+            <input id="input-filler-size" type="range" min="11" max="24" step="1" value="14" class="ui-slider" />
+          </div>
+
+          <div class="field-row">
+            <span class="field-label">显示填写下划线</span>
+            <label class="toggle-label">
+              <span class="toggle-switch">
+                <input id="toggle-filler-underline" type="checkbox" />
+                <span class="toggle-track"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="seg-grid-3">
+            <button data-falign="left" type="button" class="falign-btn seg-btn active">左对齐</button>
+            <button data-falign="center" type="button" class="falign-btn seg-btn">居中</button>
+            <button data-falign="right" type="button" class="falign-btn seg-btn">右对齐</button>
+          </div>
+        </div>
+
+        <!-- Grid Caption & Description -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">格子下方文字与小描述</h2>
+            <label class="toggle-label">
+              <span>小描述</span>
+              <span class="toggle-switch">
+                <input id="toggle-subcaption" type="checkbox" />
+                <span class="toggle-track"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="field">
+            <div class="field-row">
+              <span class="field-label">主标题字号</span>
+              <span id="caption-size-val" class="field-val">14px</span>
+            </div>
+            <input id="input-caption-size" type="range" min="10" max="22" step="1" value="14" class="ui-slider" />
+          </div>
+
+          <div class="field-row">
+            <span class="field-label">主标题加粗</span>
+            <label class="toggle-label">
+              <span class="toggle-switch">
+                <input id="toggle-caption-bold" type="checkbox" />
+                <span class="toggle-track"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="field">
+            <div class="field-row">
+              <span class="field-label">小描述字号</span>
+              <span id="subcaption-size-val" class="field-val">12px</span>
+            </div>
+            <input id="input-subcaption-size" type="range" min="10" max="20" step="1" value="12" class="ui-slider" />
+          </div>
+
+          <div class="card-hint">点击画布中任意格子下方文字即可编辑，支持自动换行与回车换行。</div>
+        </div>
+
+        <!-- Footer ("想说的话") -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">底部“想说的话”区域</h2>
+            <label class="toggle-label">
+              <span>显示</span>
+              <span class="toggle-switch">
+                <input id="toggle-footer" type="checkbox" />
+                <span class="toggle-track"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="field">
+            <span class="field-label">小标题（独占一排，可自定义）</span>
+            <input id="input-footer-title" type="text" class="text-input" placeholder="例如：想说的话 / 年度感言" />
+          </div>
+
+          <div class="field">
+            <div class="field-row">
+              <span class="field-label">小标题字号</span>
+              <span id="footer-title-size-val" class="field-val">18px</span>
+            </div>
+            <input id="input-footer-title-size" type="range" min="13" max="28" step="1" value="18" class="ui-slider" />
+          </div>
+
+          <div class="field">
+            <span class="field-label">正文内容（在标题下方）</span>
+            <textarea id="input-footer-text" rows="3" class="textarea-input" placeholder="写下你想说的话、总结或备注..."></textarea>
+          </div>
+
+          <div class="field">
+            <div class="field-row">
+              <span class="field-label">正文字号</span>
+              <span id="footer-text-size-val" class="field-val">14px</span>
+            </div>
+            <input id="input-footer-text-size" type="range" min="11" max="22" step="1" value="14" class="ui-slider" />
+          </div>
+
+          <div class="field">
+            <div class="field-row">
+              <span class="field-label">感言框最小高度</span>
+              <span id="footer-height-val" class="field-val">120px</span>
+            </div>
+            <input id="input-footer-height" type="range" min="80" max="260" step="10" value="120" class="ui-slider" />
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TAB 3: COLORS & STYLE -->
+      <div id="pane-style" class="tab-pane hidden">
+
+        <!-- Curated Color Schemes (Classic + Paper + Morandi) -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">推荐配色方案</h2>
+            <span class="card-hint">切换配色不改变当前排版</span>
+          </div>
+          <div id="scheme-grid" class="scheme-grid"></div>
+        </div>
+
+        <!-- Canvas & Cell Colors -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">画布与格子配色（支持明暗与透明度）</h2>
+          </div>
+          <div class="swatch-grid">
+            <button data-ckey="bgColor" data-clabel="画布背景" type="button" class="swatch-btn">
+              <span>画布背景</span>
+              <span class="swatch-preview"><span class="swatch-fill" data-cfill="bgColor"></span></span>
+            </button>
+            <button data-ckey="cellBg" data-clabel="格子底色" type="button" class="swatch-btn">
+              <span>格子底色</span>
+              <span class="swatch-preview"><span class="swatch-fill" data-cfill="cellBg"></span></span>
+            </button>
+            <button data-ckey="borderColor" data-clabel="边框颜色" type="button" class="swatch-btn">
+              <span>边框颜色</span>
+              <span class="swatch-preview"><span class="swatch-fill" data-cfill="borderColor"></span></span>
+            </button>
+            <button data-ckey="footerBoxBg" data-clabel="感言框底色" type="button" class="swatch-btn">
+              <span>感言框底色</span>
+              <span class="swatch-preview"><span class="swatch-fill" data-cfill="footerBoxBg"></span></span>
+            </button>
+          </div>
+
+          <div class="field" style="margin-top:2px;">
+            <div class="field-row">
+              <span class="field-label">格子边框粗细</span>
+              <span id="border-width-val" class="field-val">1.5px</span>
+            </div>
+            <input id="input-border-width" type="range" min="0" max="4" step="0.5" value="1.5" class="ui-slider" />
+          </div>
+
+          <div class="field">
+            <div class="field-row">
+              <span class="field-label">格子与感言框圆角</span>
+              <span id="radius-val" class="field-val">2px</span>
+            </div>
+            <input id="input-radius" type="range" min="0" max="20" step="2" value="2" class="ui-slider" />
+          </div>
+        </div>
+
+        <!-- Per-Section Font Colors -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">各区域文字颜色（点击调色）</h2>
+          </div>
+          <button data-ckey="__allText" data-clabel="统一调整所有文字颜色" type="button" class="swatch-btn" style="width:100%;">
+            <span>统一修改全部文字颜色</span>
+            <span class="swatch-preview"><span class="swatch-fill" data-cfill="titleColor"></span></span>
+          </button>
+
+          <div class="swatch-grid">
+            <button data-ckey="titleColor" data-clabel="大标题颜色" type="button" class="swatch-btn">
+              <span>大标题</span>
+              <span class="swatch-preview"><span class="swatch-fill" data-cfill="titleColor"></span></span>
+            </button>
+            <button data-ckey="highlightColor" data-clabel="局部高亮颜色" type="button" class="swatch-btn">
+              <span>局部高亮</span>
+              <span class="swatch-preview"><span class="swatch-fill" data-cfill="highlightColor"></span></span>
+            </button>
+            <button data-ckey="subtitleColor" data-clabel="副标题颜色" type="button" class="swatch-btn">
+              <span>副标题</span>
+              <span class="swatch-preview"><span class="swatch-fill" data-cfill="subtitleColor"></span></span>
+            </button>
+            <button data-ckey="fillerColor" data-clabel="填表人颜色" type="button" class="swatch-btn">
+              <span>填表人</span>
+              <span class="swatch-preview"><span class="swatch-fill" data-cfill="fillerColor"></span></span>
+            </button>
+            <button data-ckey="captionColor" data-clabel="格子主标颜色" type="button" class="swatch-btn">
+              <span>格子主标</span>
+              <span class="swatch-preview"><span class="swatch-fill" data-cfill="captionColor"></span></span>
+            </button>
+            <button data-ckey="subCaptionColor" data-clabel="格子小描述颜色" type="button" class="swatch-btn">
+              <span>格子小描述</span>
+              <span class="swatch-preview"><span class="swatch-fill" data-cfill="subCaptionColor"></span></span>
+            </button>
+            <button data-ckey="footerTitleColor" data-clabel="感言标题颜色" type="button" class="swatch-btn">
+              <span>感言标题</span>
+              <span class="swatch-preview"><span class="swatch-fill" data-cfill="footerTitleColor"></span></span>
+            </button>
+            <button data-ckey="footerTextColor" data-clabel="感言正文颜色" type="button" class="swatch-btn">
+              <span>感言正文</span>
+              <span class="swatch-preview"><span class="swatch-fill" data-cfill="footerTextColor"></span></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Reset & Cache Controls -->
+        <div class="action-row-2">
+          <button id="btn-clear-images" type="button" class="btn">清空所有图片</button>
+          <button id="btn-reset-all" type="button" class="btn btn-danger-outline">重置并清缓存</button>
+        </div>
+
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Hidden File Inputs -->
+  <input id="single-file-input" type="file" accept="image/*" class="hidden" />
+  <input id="batch-file-input" type="file" accept="image/*" multiple class="hidden" />
+
+  <!-- Custom Minimalist Color Picker Modal (SV + Hue + Alpha) -->
+  <div id="color-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="cp-title" class="modal-title">调整颜色</h3>
+          <p class="modal-sub">拖动调节明暗、色相与透明度</p>
+        </div>
+        <button id="cp-close" type="button" class="modal-close" aria-label="关闭">×</button>
+      </div>
+      <div class="cp-body">
+        <div id="cp-sv-box" class="cp-sv-box">
+          <div class="cp-sv-white"></div>
+          <div class="cp-sv-black"></div>
+          <div id="cp-sv-thumb" class="cp-sv-thumb"></div>
+        </div>
+
+        <div class="cp-bar-wrap">
+          <div id="cp-hue-bar" class="cp-bar cp-hue-bar">
+            <div id="cp-hue-thumb" class="cp-bar-thumb"></div>
+          </div>
+          <div id="cp-alpha-bar" class="cp-bar cp-alpha-bar">
+            <div id="cp-alpha-grad" class="cp-alpha-grad"></div>
+            <div id="cp-alpha-thumb" class="cp-bar-thumb"></div>
+          </div>
+        </div>
+
+        <div class="cp-inputs">
+          <span class="swatch-preview"><span id="cp-live-fill" class="swatch-fill"></span></span>
+          <input id="cp-hex" type="text" class="cp-hex-input" maxlength="7" aria-label="HEX色值" />
+          <input id="cp-alpha" type="text" class="cp-alpha-input" aria-label="透明度百分比" />
+        </div>
+
+        <div id="cp-presets" class="cp-presets"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Preview Modal -->
+  <div id="export-modal" class="modal-backdrop">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">高清截图已生成</h3>
+          <p class="modal-sub">电脑点击下载，手机可直接长按图片保存到相册</p>
+        </div>
+        <button id="btn-close-export" type="button" class="modal-close" aria-label="关闭">×</button>
+      </div>
+      <div id="export-body" class="export-body">
+        <img id="export-preview-img" alt="导出的总结表格图片" />
+      </div>
+      <div class="export-footer">
+        <div class="scale-group">
+          <span>清晰度：</span>
+          <button data-scale="2" type="button" class="scale-btn seg-btn active" style="padding:0 10px;">2x 高清</button>
+          <button data-scale="3" type="button" class="scale-btn seg-btn" style="padding:0 10px;">3x 超清</button>
+        </div>
+        <button id="btn-download-png" type="button" class="btn btn-primary">下载 PNG 图片</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="confirm-title" class="modal-title">确认操作</h3>
+        <button id="btn-confirm-x" type="button" class="modal-close" aria-label="关闭">×</button>
+      </div>
+      <div class="cp-body">
+        <p id="confirm-message" style="margin:0; font-size:13px; color:#52525b; line-height:1.6;"></p>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button id="btn-confirm-cancel" type="button" class="btn btn-sm">取消</button>
+          <button id="btn-confirm-ok" type="button" class="btn btn-sm" style="background:#dc2626; border-color:#dc2626; color:#fff;">确认</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Bottom Image Adjustment Bar -->
+  <div id="img-editor-bar" class="img-editor-bar hidden">
+    <div class="img-ed-head">
+      <div class="img-ed-actions">
+        <button id="ie-replace" type="button" class="btn btn-primary btn-sm">更换图片</button>
+        <button id="ie-fit" type="button" class="btn btn-sm">铺满</button>
+        <button id="ie-reset" type="button" class="btn btn-sm">重置位置</button>
+      </div>
+      <button id="ie-close" type="button" class="modal-close" aria-label="收起">×</button>
+    </div>
+
+    <div id="ie-controls" class="img-ed-grid">
+      <div class="img-ed-row">
+        <span class="img-ed-label">左右</span>
+        <button id="ie-left" type="button" class="dir-btn" title="向左移">←</button>
+        <input id="ie-posx" type="range" min="0" max="100" step="2" value="50" class="ui-slider" />
+        <button id="ie-right" type="button" class="dir-btn" title="向右移">→</button>
+        <span id="ie-posx-val" class="img-ed-val">50%</span>
+      </div>
+
+      <div class="img-ed-row">
+        <span class="img-ed-label">上下</span>
+        <button id="ie-up" type="button" class="dir-btn" title="向上移">↑</button>
+        <input id="ie-posy" type="range" min="0" max="100" step="2" value="50" class="ui-slider" />
+        <button id="ie-down" type="button" class="dir-btn" title="向下移">↓</button>
+        <span id="ie-posy-val" class="img-ed-val">50%</span>
+      </div>
+
+      <div class="img-ed-row">
+        <span class="img-ed-label">缩放</span>
+        <button id="ie-zoom-out" type="button" class="dir-btn" title="缩小">−</button>
+        <input id="ie-zoom" type="range" min="1" max="2" step="0.05" value="1" class="ui-slider" />
+        <button id="ie-zoom-in" type="button" class="dir-btn" title="放大">+</button>
+        <span id="ie-zoom-val" class="img-ed-val">1.0x</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Constants & Presets ----------
+      const RATIO_MAP = {
+        '1:1': { w: 1, h: 1 },
+        '3:4': { w: 3, h: 4 },
+        '4:3': { w: 4, h: 3 },
+        '2:3': { w: 2, h: 3 },
+        '16:9': { w: 16, h: 9 },
+        '9:16': { w: 9, h: 16 }
+      };
+
+      const ALIGN_DESC = {
+        center: '所有格子保持相同宽度，格数较少的行自动居中对齐，视觉最平衡。',
+        left: '所有格子保持相同宽度，格数较少的行按网格列自然向左对齐。',
+        stretch: '每一行各自等分铺满整行宽度，左右边缘完全齐平。'
+      };
+
+      // Curated Color Schemes (Classic + Paper + Low-Saturation Morandi)
+      const COLOR_SCHEMES = [
+        {
+          id: 'white-black',
+          name: '白底黑字',
+          dots: ['#ffffff', '#18181b', '#c94a4a'],
+          colors: {
+            bgColor: 'rgba(255,255,255,1)',
+            cellBg: 'rgba(255,255,255,1)',
+            borderColor: 'rgba(24,24,27,1)',
+            footerBoxBg: 'rgba(255,255,255,1)',
+            titleColor: 'rgba(24,24,27,1)',
+            highlightColor: 'rgba(201,74,74,1)',
+            subtitleColor: 'rgba(82,82,91,1)',
+            fillerColor: 'rgba(39,39,42,1)',
+            captionColor: 'rgba(24,24,27,1)',
+            subCaptionColor: 'rgba(113,113,122,1)',
+            footerTitleColor: 'rgba(24,24,27,1)',
+            footerTextColor: 'rgba(39,39,42,1)',
+            borderWidth: 1.5,
+            radius: 2
+          }
+        },
+        {
+          id: 'black-white',
+          name: '黑底白字',
+          dots: ['#09090b', '#ffffff', '#f87171'],
+          colors: {
+            bgColor: 'rgba(9,9,11,1)',
+            cellBg: 'rgba(255,255,255,1)',
+            borderColor: 'rgba(255,255,255,0.45)',
+            footerBoxBg: 'rgba(255,255,255,0.04)',
+            titleColor: 'rgba(250,250,250,1)',
+            highlightColor: 'rgba(248,113,113,1)',
+            subtitleColor: 'rgba(161,161,170,1)',
+            fillerColor: 'rgba(228,228,231,1)',
+            captionColor: 'rgba(250,250,250,1)',
+            subCaptionColor: 'rgba(161,161,170,1)',
+            footerTitleColor: 'rgba(250,250,250,1)',
+            footerTextColor: 'rgba(228,228,231,1)',
+            borderWidth: 0,
+            radius: 0
+          }
+        },
+        {
+          id: 'warm-paper',
+          name: '暖纸手账',
+          dots: ['#f7f2ea', '#3a2e25', '#b35c44'],
+          colors: {
+            bgColor: 'rgba(247,242,234,1)',
+            cellBg: 'rgba(255,255,255,1)',
+            borderColor: 'rgba(186,169,149,0.9)',
+            footerBoxBg: 'rgba(255,255,255,0.65)',
+            titleColor: 'rgba(58,46,37,1)',
+            highlightColor: 'rgba(179,92,68,1)',
+            subtitleColor: 'rgba(125,108,93,1)',
+            fillerColor: 'rgba(84,69,56,1)',
+            captionColor: 'rgba(58,46,37,1)',
+            subCaptionColor: 'rgba(130,113,98,1)',
+            footerTitleColor: 'rgba(58,46,37,1)',
+            footerTextColor: 'rgba(74,60,49,1)',
+            borderWidth: 1,
+            radius: 6
+          }
+        },
+        {
+          id: 'morandi-blue',
+          name: '莫兰迪雾蓝',
+          dots: ['#edf1f4', '#334150', '#607d94'],
+          colors: {
+            bgColor: 'rgba(237,241,244,1)',
+            cellBg: 'rgba(255,255,255,1)',
+            borderColor: 'rgba(176,192,205,0.95)',
+            footerBoxBg: 'rgba(255,255,255,0.7)',
+            titleColor: 'rgba(44,58,71,1)',
+            highlightColor: 'rgba(82,115,140,1)',
+            subtitleColor: 'rgba(104,122,138,1)',
+            fillerColor: 'rgba(65,81,96,1)',
+            captionColor: 'rgba(44,58,71,1)',
+            subCaptionColor: 'rgba(110,127,142,1)',
+            footerTitleColor: 'rgba(44,58,71,1)',
+            footerTextColor: 'rgba(58,74,89,1)',
+            borderWidth: 1,
+            radius: 6
+          }
+        },
+        {
+          id: 'morandi-rose',
+          name: '莫兰迪豆沙',
+          dots: ['#f5efef', '#47393b', '#a86e75'],
+          colors: {
+            bgColor: 'rgba(245,239,239,1)',
+            cellBg: 'rgba(255,255,255,1)',
+            borderColor: 'rgba(211,192,195,0.95)',
+            footerBoxBg: 'rgba(255,255,255,0.68)',
+            titleColor: 'rgba(68,53,56,1)',
+            highlightColor: 'rgba(168,110,117,1)',
+            subtitleColor: 'rgba(134,113,116,1)',
+            fillerColor: 'rgba(92,74,77,1)',
+            captionColor: 'rgba(68,53,56,1)',
+            subCaptionColor: 'rgba(136,116,119,1)',
+            footerTitleColor: 'rgba(68,53,56,1)',
+            footerTextColor: 'rgba(84,67,70,1)',
+            borderWidth: 1,
+            radius: 6
+          }
+        },
+        {
+          id: 'morandi-sage',
+          name: '莫兰迪灰绿',
+          dots: ['#eef2ee', '#2e3b33', '#60806d'],
+          colors: {
+            bgColor: 'rgba(238,242,238,1)',
+            cellBg: 'rgba(255,255,255,1)',
+            borderColor: 'rgba(186,200,190,0.95)',
+            footerBoxBg: 'rgba(255,255,255,0.68)',
+            titleColor: 'rgba(43,56,48,1)',
+            highlightColor: 'rgba(91,122,104,1)',
+            subtitleColor: 'rgba(105,122,112,1)',
+            fillerColor: 'rgba(64,80,70,1)',
+            captionColor: 'rgba(43,56,48,1)',
+            subCaptionColor: 'rgba(110,126,116,1)',
+            footerTitleColor: 'rgba(43,56,48,1)',
+            footerTextColor: 'rgba(56,70,61,1)',
+            borderWidth: 1,
+            radius: 6
+          }
+        },
+        {
+          id: 'morandi-oat',
+          name: '燕麦拿铁灰',
+          dots: ['#f1efe9', '#38342f', '#8f7259'],
+          colors: {
+            bgColor: 'rgba(241,239,233,1)',
+            cellBg: 'rgba(255,255,255,1)',
+            borderColor: 'rgba(202,195,185,0.95)',
+            footerBoxBg: 'rgba(255,255,255,0.65)',
+            titleColor: 'rgba(54,50,45,1)',
+            highlightColor: 'rgba(143,114,89,1)',
+            subtitleColor: 'rgba(124,117,108,1)',
+            fillerColor: 'rgba(79,74,67,1)',
+            captionColor: 'rgba(54,50,45,1)',
+            subCaptionColor: 'rgba(128,121,112,1)',
+            footerTitleColor: 'rgba(54,50,45,1)',
+            footerTextColor: 'rgba(71,66,60,1)',
+            borderWidth: 1,
+            radius: 6
+          }
+        },
+        {
+          id: 'morandi-lilac',
+          name: '暮色烟紫灰',
+          dots: ['#f2f0f5', '#393342', '#7e6c96'],
+          colors: {
+            bgColor: 'rgba(242,240,245,1)',
+            cellBg: 'rgba(255,255,255,1)',
+            borderColor: 'rgba(202,195,213,0.95)',
+            footerBoxBg: 'rgba(255,255,255,0.68)',
+            titleColor: 'rgba(55,49,64,1)',
+            highlightColor: 'rgba(126,108,150,1)',
+            subtitleColor: 'rgba(121,113,133,1)',
+            fillerColor: 'rgba(79,72,90,1)',
+            captionColor: 'rgba(55,49,64,1)',
+            subCaptionColor: 'rgba(126,118,138,1)',
+            footerTitleColor: 'rgba(55,49,64,1)',
+            footerTextColor: 'rgba(70,63,80,1)',
+            borderWidth: 1,
+            radius: 6
+          }
+        }
+      ];
+
+      const CP_QUICK_SWATCHES = [
+        '#18181b', '#52525b', '#a1a1aa', '#ffffff', '#f7f2ea', '#edf1f4', '#f5efef', '#eef2ee',
+        '#c94a4a', '#b35c44', '#8f7259', '#60806d', '#607d94', '#7e6c96', '#a86e75', '#d97706'
+      ];
+
+      let uidCounter = 1;
+      function nextId(prefix) {
+        return prefix + '_' + (uidCounter++);
+      }
+
+      function makeCell(caption, subCaption) {
+        return {
+          id: nextId('cell'),
+          caption: caption || '',
+          subCaption: subCaption || '',
+          image: null,
+          fit: 'cover',
+          posX: 50,
+          posY: 50,
+          zoom: 1
+        };
+      }
+
+      function normalizeCell(c) {
+        if (!c.fit) c.fit = 'cover';
+        if (typeof c.posX !== 'number') c.posX = 50;
+        if (typeof c.posY !== 'number') {
+          c.posY = c.pos === 'top' ? 15 : (c.pos === 'bottom' ? 85 : 50);
+        }
+        if (typeof c.zoom !== 'number' || c.zoom < 1) c.zoom = 1;
+        return c;
+      }
+
+      function makeRow(items, ratio) {
+        return {
+          id: nextId('row'),
+          ratio: ratio || 'global',
+          cells: items.map(function (it) {
+            if (typeof it === 'string') return makeCell(it, '');
+            return makeCell(it[0], it[1]);
+          })
+        };
+      }
+
+      // Pure Layout Templates (Only grid structure & clean neutral labels; NEVER touch colors!)
+      function getLayoutTemplate(layoutId) {
+        if (layoutId === 'annotated-grid') {
+          return {
+            layoutId: 'annotated-grid',
+            title: '年度总结',
+            showSubtitle: false,
+            showSubCaption: true,
+            alignMode: 'center',
+            globalRatio: '3:4',
+            rows: [
+              makeRow([['标题 01', '点击添加小标注'], ['标题 02', '点击添加小标注'], ['标题 03', '点击添加小标注'], ['标题 04', '点击添加小标注']]),
+              makeRow([['标题 05', '点击添加小标注'], ['标题 06', '点击添加小标注'], ['标题 07', '点击添加小标注'], ['标题 08', '点击添加小标注']])
+            ]
+          };
+        }
+        if (layoutId === 'weekly-7') {
+          return {
+            layoutId: 'weekly-7',
+            title: '一周总结',
+            showSubtitle: false,
+            showSubCaption: false,
+            alignMode: 'center',
+            globalRatio: '3:4',
+            rows: [
+              makeRow(['周一', '周二', '周三', '周四']),
+              makeRow(['周五', '周六', '周日'])
+            ]
+          };
+        }
+        if (layoutId === 'grid-9') {
+          return {
+            layoutId: 'grid-9',
+            title: '九宫格总结',
+            showSubtitle: false,
+            showSubCaption: false,
+            alignMode: 'center',
+            globalRatio: '1:1',
+            rows: [
+              makeRow(['01', '02', '03']),
+              makeRow(['04', '05', '06']),
+              makeRow(['07', '08', '09'])
+            ]
+          };
+        }
+        if (layoutId === 'seasons-4') {
+          return {
+            layoutId: 'seasons-4',
+            title: '四季总结',
+            showSubtitle: false,
+            showSubCaption: false,
+            alignMode: 'center',
+            globalRatio: '1:1',
+            rows: [
+              makeRow(['春', '夏']),
+              makeRow(['秋', '冬'])
+            ]
+          };
+        }
+        // Default: annual-12
+        return {
+          layoutId: 'annual-12',
+          title: '年度总结',
+          showSubtitle: false,
+          showSubCaption: false,
+          alignMode: 'center',
+          globalRatio: '3:4',
+          rows: [
+            makeRow(['一月', '二月', '三月', '四月']),
+            makeRow(['五月', '六月', '七月', '八月']),
+            makeRow(['九月', '十月', '十一月', '十二月'])
+          ]
+        };
+      }
+
+      function createDefaultState() {
+        const baseColors = COLOR_SCHEMES[0].colors; // White background, black text by default
+        const tpl = getLayoutTemplate('annual-12');
+        return {
+          activeLayout: tpl.layoutId,
+          activeScheme: 'white-black',
+          title: tpl.title,
+          titleSize: 38,
+          titleHighlight: '',
+          subtitle: '个人记录',
+          subtitleSize: 15,
+          showSubtitle: tpl.showSubtitle,
+          showMeta: true,
+          fillerLabel: '填表人：',
+          fillerVal: '',
+          fillerSize: 14,
+          fillerUnderline: true,
+          fillerAlign: 'left',
+          showSubCaption: tpl.showSubCaption,
+          captionSize: 14,
+          captionBold: true,
+          subCaptionSize: 12,
+          alignMode: tpl.alignMode,
+          globalRatio: tpl.globalRatio,
+          gap: 16,
+          showFooter: true,
+          footerTitle: '想说的话',
+          footerTitleSize: 18,
+          footerText: '',
+          footerTextSize: 14,
+          footerHeight: 120,
+          ...JSON.parse(JSON.stringify(baseColors)),
+          rows: tpl.rows
+        };
+      }
+
+      let state = createDefaultState();
+      const imgCache = new Map(); // cellId -> HTMLImageElement
+      let activeUploadTarget = null;
+      let selectedCellRef = null; // { rowId, cellId }
+      let exportScale = 2;
+      let latestExportDataUrl = '';
+      let pendingConfirmFn = null;
+      let toastTimer = null;
+
+      // ---------- IndexedDB + localStorage Persistence ----------
+      const DB_NAME = 'SummaryGridMakerDB_v2';
+      const STORE_NAME = 'stateStore';
+      const STATE_KEY = 'latestState';
+      const LS_KEY = 'SummaryGridMakerMeta_v2';
+      let saveTimer = null;
+
+      function openDB() {
+        return new Promise(function (resolve, reject) {
+          if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+          const req = window.indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = function (ev) {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME);
+            }
+          };
+          req.onsuccess = function () { resolve(req.result); };
+          req.onerror = function () { reject(req.error); };
+        });
+      }
+
+      function saveToStorageNow() {
+        const statusEl = document.getElementById('save-status');
+        if (statusEl) statusEl.textContent = '保存中...';
+
+        // Save lightweight config copy to localStorage as fallback
+        try {
+          const lightCopy = JSON.parse(JSON.stringify(state));
+          lightCopy.rows.forEach(function (r) {
+            r.cells.forEach(function (c) { c.image = null; });
+          });
+          localStorage.setItem(LS_KEY, JSON.stringify(lightCopy));
+        } catch (e) {}
+
+        // Save full state (including images) to IndexedDB
+        openDB().then(function (db) {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(state, STATE_KEY);
+          tx.oncomplete = function () {
+            if (statusEl) statusEl.textContent = '已自动保存';
+          };
+          tx.onerror = function () {
+            if (statusEl) statusEl.textContent = '已保存排版';
+          };
+        }).catch(function () {
+          if (statusEl) statusEl.textContent = '已保存排版';
+        });
+      }
+
+      function scheduleSave() {
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveToStorageNow, 350);
+      }
+
+      function clearAllStorage() {
+        try { localStorage.removeItem(LS_KEY); } catch (e) {}
+        return openDB().then(function (db) {
+          return new Promise(function (resolve) {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).delete(STATE_KEY);
+            tx.oncomplete = resolve;
+            tx.onerror = resolve;
+          });
+        }).catch(function () {});
+      }
+
+      function hydrateImagesFromState(onDone) {
+        const jobs = [];
+        state.rows.forEach(function (r) {
+          r.cells.forEach(function (c) {
+            if (c.image) {
+              jobs.push(new Promise(function (resolve) {
+                const img = new Image();
+                img.onload = function () {
+                  imgCache.set(c.id, img);
+                  resolve();
+                };
+                img.onerror = resolve;
+                img.src = c.image;
+              }));
+            }
+          });
+        });
+        Promise.all(jobs).then(function () {
+          if (onDone) onDone();
+        });
+      }
+
+      function loadSavedState() {
+        return openDB().then(function (db) {
+          return new Promise(function (resolve) {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).get(STATE_KEY);
+            req.onsuccess = function () { resolve(req.result || null); };
+            req.onerror = function () { resolve(null); };
+          });
+        }).catch(function () {
+          return null;
+        }).then(function (saved) {
+          if (saved && saved.rows && Array.isArray(saved.rows)) {
+            state = Object.assign(createDefaultState(), saved);
+            return true;
+          }
+          try {
+            const raw = localStorage.getItem(LS_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && parsed.rows && Array.isArray(parsed.rows)) {
+                state = Object.assign(createDefaultState(), parsed);
+                return true;
+              }
+            }
+          } catch (e) {}
+          return false;
+        });
+      }
+
+      // ---------- Color Math (RGBA <-> HSVA <-> HEX) ----------
+      function parseRgba(str) {
+        if (!str) return { r: 24, g: 24, b: 27, a: 1 };
+        const s = str.trim();
+        if (s.startsWith('#')) {
+          let hex = s.slice(1);
+          if (hex.length === 3) hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
+          const r = parseInt(hex.slice(0, 2), 16) || 0;
+          const g = parseInt(hex.slice(2, 4), 16) || 0;
+          const b = parseInt(hex.slice(4, 6), 16) || 0;
+          return { r: r, g: g, b: b, a: 1 };
+        }
+        const m = s.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+        if (m) {
+          return {
+            r: Math.min(255, Math.max(0, Math.round(parseFloat(m[1])))),
+            g: Math.min(255, Math.max(0, Math.round(parseFloat(m[2])))),
+            b: Math.min(255, Math.max(0, Math.round(parseFloat(m[3])))),
+            a: m[4] !== undefined ? Math.min(1, Math.max(0, parseFloat(m[4]))) : 1
+          };
+        }
+        return { r: 24, g: 24, b: 27, a: 1 };
+      }
+
+      function toRgbaString(r, g, b, a) {
+        const alpha = Math.round(Math.min(1, Math.max(0, a)) * 100) / 100;
+        return 'rgba(' + Math.round(r) + ',' + Math.round(g) + ',' + Math.round(b) + ',' + alpha + ')';
+      }
+
+      function rgbToHex(r, g, b) {
+        function h(v) {
+          const x = Math.round(Math.min(255, Math.max(0, v))).toString(16);
+          return x.length === 1 ? '0' + x : x;
+        }
+        return ('#' + h(r) + h(g) + h(b)).toUpperCase();
+      }
+
+      function rgbToHsv(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        const d = max - min;
+        let h = 0;
+        const s = max === 0 ? 0 : d / max;
+        const v = max;
+        if (d !== 0) {
+          if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+          else if (max === g) h = ((b - r) / d + 2) * 60;
+          else h = ((r - g) / d + 4) * 60;
+        }
+        return { h: h, s: s, v: v };
+      }
+
+      function hsvToRgb(h, s, v) {
+        const c = v * s;
+        const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+        const m = v - c;
+        let r1 = 0, g1 = 0, b1 = 0;
+        if (h < 60) { r1 = c; g1 = x; }
+        else if (h < 120) { r1 = x; g1 = c; }
+        else if (h < 180) { g1 = c; b1 = x; }
+        else if (h < 240) { g1 = x; b1 = c; }
+        else if (h < 300) { r1 = x; b1 = c; }
+        else { r1 = c; b1 = x; }
+        return {
+          r: Math.round((r1 + m) * 255),
+          g: Math.round((g1 + m) * 255),
+          b: Math.round((b1 + m) * 255)
+        };
+      }
+
+      function isLightRgba(str) {
+        const c = parseRgba(str);
+        return (c.r * 299 + c.g * 587 + c.b * 114) / 1000 > 150;
+      }
+
+      // ---------- DOM Refs ----------
+      const el = {
+        btnBatchUpload: document.getElementById('btn-batch-upload'),
+        btnExport: document.getElementById('btn-export'),
+        btnAddRow: document.getElementById('btn-add-row'),
+        btnClearImages: document.getElementById('btn-clear-images'),
+        btnResetAll: document.getElementById('btn-reset-all'),
+
+        statusSummary: document.getElementById('status-summary'),
+        posterWrapper: document.getElementById('poster-wrapper'),
+        posterTitleDisplay: document.getElementById('poster-title-display'),
+        posterTitleInput: document.getElementById('poster-title-input'),
+        posterSubtitleWrap: document.getElementById('poster-subtitle-wrap'),
+        posterSubtitleDisplay: document.getElementById('poster-subtitle-display'),
+        posterSubtitleInput: document.getElementById('poster-subtitle-input'),
+        posterMeta: document.getElementById('poster-meta'),
+        fillerLabelView: document.getElementById('filler-label-view'),
+        fillerValInline: document.getElementById('filler-val-inline'),
+        posterGrid: document.getElementById('poster-grid'),
+        posterFooter: document.getElementById('poster-footer'),
+        posterFooterTitleDisplay: document.getElementById('poster-footer-title-display'),
+        posterFooterTitleInput: document.getElementById('poster-footer-title-input'),
+        posterFooterBox: document.getElementById('poster-footer-box'),
+        posterFooterText: document.getElementById('poster-footer-text'),
+
+        rowsList: document.getElementById('rows-list'),
+        alignDesc: document.getElementById('align-desc'),
+        inputGap: document.getElementById('input-gap'),
+        gapVal: document.getElementById('gap-val'),
+
+        inputTitle: document.getElementById('input-title'),
+        inputTitleSize: document.getElementById('input-title-size'),
+        titleSizeVal: document.getElementById('title-size-val'),
+        inputTitleHighlight: document.getElementById('input-title-highlight'),
+        toggleSubtitle: document.getElementById('toggle-subtitle'),
+        inputSubtitle: document.getElementById('input-subtitle'),
+        inputSubtitleSize: document.getElementById('input-subtitle-size'),
+        subtitleSizeVal: document.getElementById('subtitle-size-val'),
+
+        toggleMeta: document.getElementById('toggle-meta'),
+        inputFillerLabel: document.getElementById('input-filler-label'),
+        inputFillerVal: document.getElementById('input-filler-val'),
+        inputFillerSize: document.getElementById('input-filler-size'),
+        fillerSizeVal: document.getElementById('filler-size-val'),
+        toggleFillerUnderline: document.getElementById('toggle-filler-underline'),
+
+        toggleSubCaption: document.getElementById('toggle-subcaption'),
+        inputCaptionSize: document.getElementById('input-caption-size'),
+        captionSizeVal: document.getElementById('caption-size-val'),
+        toggleCaptionBold: document.getElementById('toggle-caption-bold'),
+        inputSubCaptionSize: document.getElementById('input-subcaption-size'),
+        subCaptionSizeVal: document.getElementById('subcaption-size-val'),
+
+        toggleFooter: document.getElementById('toggle-footer'),
+        inputFooterTitle: document.getElementById('input-footer-title'),
+        inputFooterTitleSize: document.getElementById('input-footer-title-size'),
+        footerTitleSizeVal: document.getElementById('footer-title-size-val'),
+        inputFooterText: document.getElementById('input-footer-text'),
+        inputFooterTextSize: document.getElementById('input-footer-text-size'),
+        footerTextSizeVal: document.getElementById('footer-text-size-val'),
+        inputFooterHeight: document.getElementById('input-footer-height'),
+        footerHeightVal: document.getElementById('footer-height-val'),
+
+        schemeGrid: document.getElementById('scheme-grid'),
+        inputBorderWidth: document.getElementById('input-border-width'),
+        borderWidthVal: document.getElementById('border-width-val'),
+        inputRadius: document.getElementById('input-radius'),
+        radiusVal: document.getElementById('radius-val'),
+
+        singleFileInput: document.getElementById('single-file-input'),
+        batchFileInput: document.getElementById('batch-file-input'),
+
+        colorModal: document.getElementById('color-modal'),
+        cpTitle: document.getElementById('cp-title'),
+        cpClose: document.getElementById('cp-close'),
+        cpSvBox: document.getElementById('cp-sv-box'),
+        cpSvThumb: document.getElementById('cp-sv-thumb'),
+        cpHueBar: document.getElementById('cp-hue-bar'),
+        cpHueThumb: document.getElementById('cp-hue-thumb'),
+        cpAlphaBar: document.getElementById('cp-alpha-bar'),
+        cpAlphaGrad: document.getElementById('cp-alpha-grad'),
+        cpAlphaThumb: document.getElementById('cp-alpha-thumb'),
+        cpLiveFill: document.getElementById('cp-live-fill'),
+        cpHex: document.getElementById('cp-hex'),
+        cpAlpha: document.getElementById('cp-alpha'),
+        cpPresets: document.getElementById('cp-presets'),
+
+        exportModal: document.getElementById('export-modal'),
+        exportPreviewImg: document.getElementById('export-preview-img'),
+        btnCloseExport: document.getElementById('btn-close-export'),
+        btnDownloadPng: document.getElementById('btn-download-png'),
+
+        confirmModal: document.getElementById('confirm-modal'),
+        confirmTitle: document.getElementById('confirm-title'),
+        confirmMessage: document.getElementById('confirm-message'),
+        btnConfirmX: document.getElementById('btn-confirm-x'),
+        btnConfirmCancel: document.getElementById('btn-confirm-cancel'),
+        btnConfirmOk: document.getElementById('btn-confirm-ok'),
+
+        imgEditorBar: document.getElementById('img-editor-bar'),
+        ieReplace: document.getElementById('ie-replace'),
+        ieFit: document.getElementById('ie-fit'),
+        ieReset: document.getElementById('ie-reset'),
+        ieClose: document.getElementById('ie-close'),
+        ieControls: document.getElementById('ie-controls'),
+        ieLeft: document.getElementById('ie-left'),
+        ieRight: document.getElementById('ie-right'),
+        iePosX: document.getElementById('ie-posx'),
+        iePosXVal: document.getElementById('ie-posx-val'),
+        ieUp: document.getElementById('ie-up'),
+        ieDown: document.getElementById('ie-down'),
+        iePosY: document.getElementById('ie-posy'),
+        iePosYVal: document.getElementById('ie-posy-val'),
+        ieZoomOut: document.getElementById('ie-zoom-out'),
+        ieZoomIn: document.getElementById('ie-zoom-in'),
+        ieZoom: document.getElementById('ie-zoom'),
+        ieZoomVal: document.getElementById('ie-zoom-val'),
+        toast: document.getElementById('toast')
+      };
+
+      // ---------- Utilities ----------
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.toast.classList.remove('show');
+        }, 2100);
+      }
+
+      function openConfirm(title, message, onOk) {
+        el.confirmTitle.textContent = title;
+        el.confirmMessage.textContent = message;
+        pendingConfirmFn = onOk;
+        el.confirmModal.classList.add('open');
+      }
+
+      function closeConfirm() {
+        el.confirmModal.classList.remove('open');
+        pendingConfirmFn = null;
+      }
+
+      function getMaxCols() {
+        let m = 1;
+        state.rows.forEach(function (r) {
+          if (r.cells.length > m) m = r.cells.length;
+        });
+        return m;
+      }
+
+      function getRatioObj(row) {
+        const key = row.ratio === 'global' ? state.globalRatio : row.ratio;
+        return RATIO_MAP[key] || RATIO_MAP['3:4'];
+      }
+
+      function parseStyledRuns(text, extraKeywords) {
+        const raw = text || '';
+        const bracketRegex = /\[([^\]]+)\]/g;
+        const initialRuns = [];
+        let lastIndex = 0;
+        let match;
+
+        while ((match = bracketRegex.exec(raw)) !== null) {
+          if (match.index > lastIndex) {
+            initialRuns.push({ text: raw.slice(lastIndex, match.index), highlight: false });
+          }
+          initialRuns.push({ text: match[1], highlight: true });
+          lastIndex = bracketRegex.lastIndex;
+        }
+        if (lastIndex < raw.length) {
+          initialRuns.push({ text: raw.slice(lastIndex), highlight: false });
+        }
+
+        const kwStr = (extraKeywords || '').trim();
+        if (!kwStr) return initialRuns;
+
+        const keywords = kwStr
+          .split(/[\s,，、]+/)
+          .map(function (k) { return k.trim(); })
+          .filter(Boolean);
+        if (!keywords.length) return initialRuns;
+
+        const escaped = keywords.map(function (k) {
+          return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        });
+        const kwRegex = new RegExp('(' + escaped.join('|') + ')', 'g');
+
+        const finalRuns = [];
+        initialRuns.forEach(function (run) {
+          if (run.highlight) {
+            finalRuns.push(run);
+            return;
+          }
+          run.text.split(kwRegex).forEach(function (p) {
+            if (!p) return;
+            finalRuns.push({ text: p, highlight: keywords.indexOf(p) !== -1 });
+          });
+        });
+        return finalRuns;
+      }
+
+      function renderStyledTextToElement(targetEl, text, baseColor, highlightColor, extraKeywords, placeholder) {
+        targetEl.innerHTML = '';
+        if (!text || !text.trim()) {
+          const span = document.createElement('span');
+          span.textContent = placeholder || '';
+          span.style.color = baseColor;
+          span.style.opacity = '0.42';
+          targetEl.appendChild(span);
+          return;
+        }
+        parseStyledRuns(text, extraKeywords).forEach(function (run) {
+          const span = document.createElement('span');
+          span.textContent = run.text;
+          span.style.color = run.highlight ? highlightColor : baseColor;
+          targetEl.appendChild(span);
+        });
+      }
+
+      function autoResizeTextarea(ta) {
+        ta.style.height = 'auto';
+        ta.style.height = ta.scrollHeight + 'px';
+      }
+
+      function loadFileToCell(file, cell, onDone) {
+        if (!file || !file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const dataUrl = ev.target.result;
+          const img = new Image();
+          img.onload = function () {
+            cell.image = dataUrl;
+            cell.fit = 'cover';
+            cell.posX = 50;
+            cell.posY = 50;
+            cell.zoom = 1;
+            imgCache.set(cell.id, img);
+            scheduleSave();
+            if (onDone) onDone();
+          };
+          img.src = dataUrl;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // ---------- Custom Color Picker Logic ----------
+      let cpTargetKey = null;
+      let cpH = 0, cpS = 0, cpV = 0, cpA = 1;
+
+      function applyColorFromPicker() {
+        const rgb = hsvToRgb(cpH, cpS, cpV);
+        const rgbaStr = toRgbaString(rgb.r, rgb.g, rgb.b, cpA);
+        if (!cpTargetKey) return;
+
+        if (cpTargetKey === '__allText') {
+          state.titleColor = rgbaStr;
+          state.subtitleColor = rgbaStr;
+          state.fillerColor = rgbaStr;
+          state.captionColor = rgbaStr;
+          state.subCaptionColor = rgbaStr;
+          state.footerTitleColor = rgbaStr;
+          state.footerTextColor = rgbaStr;
+        } else {
+          state[cpTargetKey] = rgbaStr;
+        }
+        state.activeScheme = '';
+        updateColorSwatches();
+        renderSchemeButtons();
+        renderPoster();
+        scheduleSave();
+      }
+
+      function syncColorPickerUI() {
+        const pureHue = hsvToRgb(cpH, 1, 1);
+        const curRgb = hsvToRgb(cpH, cpS, cpV);
+        const curRgba = toRgbaString(curRgb.r, curRgb.g, curRgb.b, cpA);
+
+        el.cpSvBox.style.backgroundColor = 'rgb(' + pureHue.r + ',' + pureHue.g + ',' + pureHue.b + ')';
+        el.cpSvThumb.style.left = (cpS * 100) + '%';
+        el.cpSvThumb.style.top = ((1 - cpV) * 100) + '%';
+
+        el.cpHueThumb.style.left = ((cpH / 360) * 100) + '%';
+
+        el.cpAlphaGrad.style.background =
+          'linear-gradient(to right, rgba(' + curRgb.r + ',' + curRgb.g + ',' + curRgb.b + ',0), rgba(' + curRgb.r + ',' + curRgb.g + ',' + curRgb.b + ',1))';
+        el.cpAlphaThumb.style.left = (cpA * 100) + '%';
+
+        el.cpLiveFill.style.backgroundColor = curRgba;
+        el.cpHex.value = rgbToHex(curRgb.r, curRgb.g, curRgb.b);
+        el.cpAlpha.value = Math.round(cpA * 100) + '%';
+      }
+
+      function openColorPicker(key, label) {
+        cpTargetKey = key;
+        el.cpTitle.textContent = label || '调整颜色';
+        const initialVal = key === '__allText' ? state.titleColor : state[key];
+        const parsed = parseRgba(initialVal);
+        const hsv = rgbToHsv(parsed.r, parsed.g, parsed.b);
+        cpH = hsv.h;
+        cpS = hsv.s;
+        cpV = hsv.v;
+        cpA = parsed.a;
+        syncColorPickerUI();
+        el.colorModal.classList.add('open');
+      }
+
+      function closeColorPicker() {
+        el.colorModal.classList.remove('open');
+        cpTargetKey = null;
+      }
+
+      function bindDragSurface(domEl, onMove) {
+        function getXY(e) {
+          const rect = domEl.getBoundingClientRect();
+          const pt = e.touches && e.touches[0] ? e.touches[0] : e;
+          const x = Math.min(1, Math.max(0, (pt.clientX - rect.left) / rect.width));
+          const y = Math.min(1, Math.max(0, (pt.clientY - rect.top) / rect.height));
+          return { x: x, y: y };
+        }
+        function start(e) {
+          e.preventDefault();
+          const p = getXY(e);
+          onMove(p.x, p.y);
+          function move(ev) {
+            ev.preventDefault();
+            const mp = getXY(ev);
+            onMove(mp.x, mp.y);
+          }
+          function end() {
+            window.removeEventListener('mousemove', move);
+            window.removeEventListener('mouseup', end);
+            window.removeEventListener('touchmove', move);
+            window.removeEventListener('touchend', end);
+          }
+          window.addEventListener('mousemove', move);
+          window.addEventListener('mouseup', end);
+          window.addEventListener('touchmove', move, { passive: false });
+          window.addEventListener('touchend', end);
+        }
+        domEl.addEventListener('mousedown', start);
+        domEl.addEventListener('touchstart', start, { passive: false });
+      }
+
+      bindDragSurface(el.cpSvBox, function (x, y) {
+        cpS = x;
+        cpV = 1 - y;
+        syncColorPickerUI();
+        applyColorFromPicker();
+      });
+
+      bindDragSurface(el.cpHueBar, function (x) {
+        cpH = x * 360;
+        syncColorPickerUI();
+        applyColorFromPicker();
+      });
+
+      bindDragSurface(el.cpAlphaBar, function (x) {
+        cpA = Math.round(x * 100) / 100;
+        syncColorPickerUI();
+        applyColorFromPicker();
+      });
+
+      el.cpHex.addEventListener('change', function () {
+        const val = el.cpHex.value.trim();
+        if (/^#?[0-9a-fA-F]{6}$/.test(val)) {
+          const hex = val.startsWith('#') ? val : '#' + val;
+          const p = parseRgba(hex);
+          const hsv = rgbToHsv(p.r, p.g, p.b);
+          cpH = hsv.h; cpS = hsv.s; cpV = hsv.v;
+          syncColorPickerUI();
+          applyColorFromPicker();
+        } else {
+          syncColorPickerUI();
+        }
+      });
+
+      el.cpAlpha.addEventListener('change', function () {
+        const num = parseFloat(el.cpAlpha.value.replace('%', ''));
+        if (!isNaN(num)) {
+          cpA = Math.min(1, Math.max(0, num / 100));
+          syncColorPickerUI();
+          applyColorFromPicker();
+        } else {
+          syncColorPickerUI();
+        }
+      });
+
+      // Build quick swatches inside color picker
+      CP_QUICK_SWATCHES.forEach(function (hex) {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'cp-preset-dot';
+        dot.style.backgroundColor = hex;
+        dot.title = hex;
+        dot.addEventListener('click', function () {
+          const p = parseRgba(hex);
+          const hsv = rgbToHsv(p.r, p.g, p.b);
+          cpH = hsv.h; cpS = hsv.s; cpV = hsv.v;
+          syncColorPickerUI();
+          applyColorFromPicker();
+        });
+        el.cpPresets.appendChild(dot);
+      });
+
+      el.cpClose.addEventListener('click', closeColorPicker);
+      el.colorModal.addEventListener('click', function (e) {
+        if (e.target === el.colorModal) closeColorPicker();
+      });
+
+      // ---------- Render Sidebar Controls ----------
+      function updateColorSwatches() {
+        document.querySelectorAll('[data-cfill]').forEach(function (fill) {
+          const k = fill.dataset.cfill;
+          if (state[k]) fill.style.backgroundColor = state[k];
+        });
+      }
+
+      function renderSchemeButtons() {
+        el.schemeGrid.innerHTML = '';
+        COLOR_SCHEMES.forEach(function (sc) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'scheme-btn' + (state.activeScheme === sc.id ? ' active' : '');
+
+          const dots = document.createElement('span');
+          dots.className = 'scheme-dots';
+          sc.dots.forEach(function (c) {
+            const d = document.createElement('span');
+            d.className = 'scheme-dot';
+            d.style.backgroundColor = c;
+            dots.appendChild(d);
+          });
+
+          const lbl = document.createElement('span');
+          lbl.className = 'scheme-label';
+          lbl.textContent = sc.name;
+
+          btn.appendChild(dots);
+          btn.appendChild(lbl);
+          btn.addEventListener('click', function () {
+            Object.assign(state, JSON.parse(JSON.stringify(sc.colors)));
+            state.activeScheme = sc.id;
+            renderControls();
+            renderPoster();
+            scheduleSave();
+            showToast('已切换配色：' + sc.name);
+          });
+          el.schemeGrid.appendChild(btn);
+        });
+      }
+
+      function renderRowsManager() {
+        el.rowsList.innerHTML = '';
+        state.rows.forEach(function (row, idx) {
+          const item = document.createElement('div');
+          item.className = 'row-item';
+
+          const top = document.createElement('div');
+          top.className = 'row-item-top';
+
+          const label = document.createElement('span');
+          label.className = 'row-label';
+          label.textContent = '第 ' + (idx + 1) + ' 行';
+
+          const stepper = document.createElement('div');
+          stepper.className = 'stepper';
+
+          const btnMinus = document.createElement('button');
+          btnMinus.type = 'button';
+          btnMinus.textContent = '−';
+          btnMinus.disabled = row.cells.length <= 1;
+          btnMinus.addEventListener('click', function () {
+            if (row.cells.length > 1) {
+              row.cells.pop();
+              state.activeLayout = '';
+              renderAll();
+              scheduleSave();
+            }
+          });
+
+          const countSpan = document.createElement('span');
+          countSpan.textContent = row.cells.length + ' 格';
+
+          const btnPlus = document.createElement('button');
+          btnPlus.type = 'button';
+          btnPlus.textContent = '+';
+          btnPlus.disabled = row.cells.length >= 6;
+          btnPlus.addEventListener('click', function () {
+            if (row.cells.length < 6) {
+              row.cells.push(makeCell('标题 ' + (row.cells.length + 1), '点击添加标注'));
+              state.activeLayout = '';
+              renderAll();
+              scheduleSave();
+            }
+          });
+
+          stepper.appendChild(btnMinus);
+          stepper.appendChild(countSpan);
+          stepper.appendChild(btnPlus);
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'row-del-btn';
+          btnDel.textContent = '×';
+          btnDel.title = '删除此行';
+          btnDel.disabled = state.rows.length <= 1;
+          btnDel.addEventListener('click', function () {
+            if (state.rows.length > 1) {
+              state.rows.splice(idx, 1);
+              state.activeLayout = '';
+              renderAll();
+              scheduleSave();
+            }
+          });
+
+          top.appendChild(label);
+          top.appendChild(stepper);
+          top.appendChild(btnDel);
+
+          const bottom = document.createElement('div');
+          bottom.className = 'row-item-bottom';
+
+          const rLbl = document.createElement('span');
+          rLbl.textContent = '本行格子比例';
+
+          const sel = document.createElement('select');
+          sel.className = 'mini-select';
+          const optG = document.createElement('option');
+          optG.value = 'global';
+          optG.textContent = '跟随全局 (' + state.globalRatio + ')';
+          sel.appendChild(optG);
+          Object.keys(RATIO_MAP).forEach(function (k) {
+            const opt = document.createElement('option');
+            opt.value = k;
+            opt.textContent = k;
+            sel.appendChild(opt);
+          });
+          sel.value = row.ratio;
+          sel.addEventListener('change', function () {
+            row.ratio = sel.value;
+            renderPoster();
+            scheduleSave();
+          });
+
+          bottom.appendChild(rLbl);
+          bottom.appendChild(sel);
+
+          item.appendChild(top);
+          item.appendChild(bottom);
+          el.rowsList.appendChild(item);
+        });
+      }
+
+      function renderControls() {
+        document.querySelectorAll('.preset-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.layout === state.activeLayout);
+        });
+
+        document.querySelectorAll('.align-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.align === state.alignMode);
+        });
+        el.alignDesc.textContent = ALIGN_DESC[state.alignMode] || '';
+
+        document.querySelectorAll('.ratio-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.ratio === state.globalRatio);
+        });
+
+        el.inputGap.value = state.gap;
+        el.gapVal.textContent = state.gap + 'px';
+
+        // Text tab
+        el.inputTitle.value = state.title;
+        el.inputTitleSize.value = state.titleSize;
+        el.titleSizeVal.textContent = state.titleSize + 'px';
+        el.inputTitleHighlight.value = state.titleHighlight;
+
+        el.toggleSubtitle.checked = state.showSubtitle;
+        el.inputSubtitle.value = state.subtitle;
+        el.inputSubtitleSize.value = state.subtitleSize;
+        el.subtitleSizeVal.textContent = state.subtitleSize + 'px';
+
+        el.toggleMeta.checked = state.showMeta;
+        el.inputFillerLabel.value = state.fillerLabel;
+        el.inputFillerVal.value = state.fillerVal;
+        el.inputFillerSize.value = state.fillerSize;
+        el.fillerSizeVal.textContent = state.fillerSize + 'px';
+        el.toggleFillerUnderline.checked = state.fillerUnderline;
+        document.querySelectorAll('.falign-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.falign === state.fillerAlign);
+        });
+
+        el.toggleSubCaption.checked = state.showSubCaption;
+        el.inputCaptionSize.value = state.captionSize;
+        el.captionSizeVal.textContent = state.captionSize + 'px';
+        el.toggleCaptionBold.checked = state.captionBold;
+        el.inputSubCaptionSize.value = state.subCaptionSize;
+        el.subCaptionSizeVal.textContent = state.subCaptionSize + 'px';
+
+        el.toggleFooter.checked = state.showFooter;
+        el.inputFooterTitle.value = state.footerTitle;
+        el.inputFooterTitleSize.value = state.footerTitleSize;
+        el.footerTitleSizeVal.textContent = state.footerTitleSize + 'px';
+        el.inputFooterText.value = state.footerText;
+        el.inputFooterTextSize.value = state.footerTextSize;
+        el.footerTextSizeVal.textContent = state.footerTextSize + 'px';
+        el.inputFooterHeight.value = state.footerHeight;
+        el.footerHeightVal.textContent = state.footerHeight + 'px';
+
+        // Style tab
+        el.inputBorderWidth.value = state.borderWidth;
+        el.borderWidthVal.textContent = state.borderWidth + 'px';
+        el.inputRadius.value = state.radius;
+        el.radiusVal.textContent = state.radius + 'px';
+
+        updateColorSwatches();
+        renderSchemeButtons();
+        renderRowsManager();
+      }
+
+      // ---------- Editable Multiline Cell Caption ----------
+      function createEditableCaptionBlock(opts) {
+        const wrap = document.createElement('div');
+        wrap.className = 'caption-wrap';
+        wrap.style.marginTop = opts.marginTop + 'px';
+
+        const display = document.createElement('div');
+        display.className = 'poster-editable poster-wrap-text caption-display';
+        display.style.fontSize = opts.fontSize + 'px';
+        display.style.fontWeight = opts.fontWeight;
+        display.title = '点击编辑文字（支持换行，用 [词] 局部变色）';
+        renderStyledTextToElement(display, opts.getValue(), opts.baseColor, state.highlightColor, '', opts.placeholder);
+
+        const ta = document.createElement('textarea');
+        ta.rows = 1;
+        ta.className = 'caption-textarea hidden';
+        ta.style.fontSize = opts.fontSize + 'px';
+        ta.style.fontWeight = opts.fontWeight;
+        ta.style.color = opts.baseColor;
+        ta.placeholder = opts.placeholder;
+        ta.value = opts.getValue();
+
+        display.addEventListener('click', function () {
+          ta.value = opts.getValue();
+          display.classList.add('hidden');
+          ta.classList.remove('hidden');
+          autoResizeTextarea(ta);
+          ta.focus();
+        });
+
+        ta.addEventListener('input', function () {
+          opts.setValue(ta.value);
+          autoResizeTextarea(ta);
+          scheduleSave();
+        });
+
+        ta.addEventListener('blur', function () {
+          ta.classList.add('hidden');
+          display.classList.remove('hidden');
+          renderStyledTextToElement(display, opts.getValue(), opts.baseColor, state.highlightColor, '', opts.placeholder);
+        });
+
+        wrap.appendChild(display);
+        wrap.appendChild(ta);
+        return wrap;
+      }
+
+      // ---------- Render Live Poster ----------
+      function renderPoster() {
+        const maxCols = getMaxCols();
+        let totalCells = 0, uploadedCount = 0;
+        state.rows.forEach(function (r) {
+          r.cells.forEach(function (c) {
+            totalCells++;
+            if (c.image) uploadedCount++;
+          });
+        });
+        el.statusSummary.textContent = '共 ' + state.rows.length + ' 行 · ' + totalCells + ' 格 · 已上传 ' + uploadedCount + ' 张';
+
+        // Background
+        el.posterWrapper.style.backgroundColor = state.bgColor;
+
+        // Title
+        el.posterTitleDisplay.style.fontSize = state.titleSize + 'px';
+        renderStyledTextToElement(
+          el.posterTitleDisplay,
+          state.title,
+          state.titleColor,
+          state.highlightColor,
+          state.titleHighlight,
+          '点击输入大标题'
+        );
+        el.posterTitleInput.value = state.title;
+        el.posterTitleInput.style.fontSize = state.titleSize + 'px';
+        el.posterTitleInput.style.color = state.titleColor;
+
+        // Subtitle
+        el.posterSubtitleWrap.classList.toggle('hidden', !state.showSubtitle);
+        el.posterSubtitleDisplay.style.fontSize = state.subtitleSize + 'px';
+        renderStyledTextToElement(
+          el.posterSubtitleDisplay,
+          state.subtitle,
+          state.subtitleColor,
+          state.highlightColor,
+          '',
+          '点击输入副标题'
+        );
+        el.posterSubtitleInput.value = state.subtitle;
+        el.posterSubtitleInput.style.fontSize = state.subtitleSize + 'px';
+        el.posterSubtitleInput.style.color = state.subtitleColor;
+
+        // Filler Only
+        el.posterMeta.classList.toggle('hidden', !state.showMeta);
+        el.posterMeta.className = 'poster-meta align-' + state.fillerAlign + (state.showMeta ? '' : ' hidden');
+        el.posterMeta.style.color = state.fillerColor;
+        el.posterMeta.style.fontSize = state.fillerSize + 'px';
+        el.fillerLabelView.textContent = state.fillerLabel;
+        el.fillerValInline.value = state.fillerVal;
+        el.fillerValInline.style.color = state.fillerColor;
+        el.fillerValInline.style.fontSize = state.fillerSize + 'px';
+        el.fillerValInline.classList.toggle('has-underline', state.fillerUnderline);
+
+        // Grid
+        el.posterGrid.innerHTML = '';
+        el.posterGrid.style.gap = (state.gap + 8) + 'px';
+        const cellIsLight = isLightRgba(state.cellBg);
+
+        state.rows.forEach(function (row) {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'poster-row';
+          rowEl.style.gap = state.gap + 'px';
+          if (state.alignMode === 'center') rowEl.style.justifyContent = 'center';
+          else if (state.alignMode === 'left') rowEl.style.justifyContent = 'flex-start';
+          else rowEl.style.justifyContent = 'space-between';
+
+          const ratio = getRatioObj(row);
+          const n = row.cells.length;
+
+          row.cells.forEach(function (cell) {
+            const cellWrap = document.createElement('div');
+            cellWrap.className = 'poster-cell';
+            if (state.alignMode === 'stretch') {
+              cellWrap.style.width = 'calc((100% - ' + ((n - 1) * state.gap) + 'px) / ' + n + ')';
+            } else {
+              cellWrap.style.width = 'calc((100% - ' + ((maxCols - 1) * state.gap) + 'px) / ' + maxCols + ')';
+            }
+
+            const box = document.createElement('div');
+            box.className = 'cell-box';
+            box.style.aspectRatio = ratio.w + ' / ' + ratio.h;
+            box.style.backgroundColor = state.cellBg;
+            box.style.borderRadius = state.radius + 'px';
+            if (state.borderWidth > 0) {
+              box.style.border = state.borderWidth + 'px solid ' + state.borderColor;
+            }
+
+            box.addEventListener('dragover', function (e) {
+              e.preventDefault();
+              box.classList.add('drag-over');
+            });
+            box.addEventListener('dragleave', function () {
+              box.classList.remove('drag-over');
+            });
+            box.addEventListener('drop', function (e) {
+              e.preventDefault();
+              box.classList.remove('drag-over');
+              if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+                loadFileToCell(e.dataTransfer.files[0], cell, function () {
+                  renderPoster();
+                  showToast('图片已上传');
+                });
+              }
+            });
+
+            normalizeCell(cell);
+            const isSelected = !!(selectedCellRef && selectedCellRef.rowId === row.id && selectedCellRef.cellId === cell.id && cell.image);
+            if (isSelected) box.classList.add('is-selected');
+
+            if (cell.image) {
+              const img = document.createElement('img');
+              img.src = cell.image;
+              img.alt = cell.caption || '已上传图片';
+              img.style.objectFit = cell.fit;
+              img.style.objectPosition = cell.posX + '% ' + cell.posY + '%';
+              if (cell.fit === 'cover' && cell.zoom > 1) {
+                img.style.transformOrigin = cell.posX + '% ' + cell.posY + '%';
+                img.style.transform = 'scale(' + cell.zoom + ')';
+              } else {
+                img.style.transform = 'none';
+              }
+              box.appendChild(img);
+
+              // Top-right corner quick delete '×' button
+              const btnDelCorner = document.createElement('button');
+              btnDelCorner.type = 'button';
+              btnDelCorner.className = 'cell-del-corner';
+              btnDelCorner.title = '删除图片';
+              btnDelCorner.setAttribute('aria-label', '删除图片');
+              btnDelCorner.textContent = '×';
+              btnDelCorner.addEventListener('click', function (e) {
+                e.stopPropagation();
+                cell.image = null;
+                imgCache.delete(cell.id);
+                if (selectedCellRef && selectedCellRef.cellId === cell.id) {
+                  closeImageEditor();
+                }
+                renderPoster();
+                scheduleSave();
+                showToast('已删除图片');
+              });
+              box.appendChild(btnDelCorner);
+
+              box.addEventListener('click', function (e) {
+                e.stopPropagation();
+                openImageEditor(row.id, cell.id);
+              });
+            } else {
+              const hint = document.createElement('div');
+              hint.className = 'cell-hint';
+              hint.style.color = cellIsLight ? '#52525b' : '#e4e4e7';
+              hint.innerHTML =
+                '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+                '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>' +
+                '<circle cx="8.5" cy="8.5" r="1.5"></circle>' +
+                '<polyline points="21 15 16 10 5 21"></polyline>' +
+                '</svg><span>点击传图</span>';
+              box.appendChild(hint);
+
+              box.addEventListener('click', function () {
+                closeImageEditor();
+                triggerSingleUpload(row.id, cell.id);
+              });
+            }
+
+            cellWrap.appendChild(box);
+
+            // Main Caption
+            cellWrap.appendChild(createEditableCaptionBlock({
+              getValue: function () { return cell.caption; },
+              setValue: function (v) { cell.caption = v; },
+              baseColor: state.captionColor,
+              fontSize: state.captionSize,
+              fontWeight: state.captionBold ? '600' : '400',
+              marginTop: 7,
+              placeholder: '输入标题'
+            }));
+
+            // Sub Caption
+            if (state.showSubCaption) {
+              cellWrap.appendChild(createEditableCaptionBlock({
+                getValue: function () { return cell.subCaption; },
+                setValue: function (v) { cell.subCaption = v; },
+                baseColor: state.subCaptionColor,
+                fontSize: state.subCaptionSize,
+                fontWeight: '400',
+                marginTop: 2,
+                placeholder: '输入小描述'
+              }));
+            }
+
+            rowEl.appendChild(cellWrap);
+          });
+
+          el.posterGrid.appendChild(rowEl);
+        });
+
+        // Stacked Footer
+        el.posterFooter.classList.toggle('hidden', !state.showFooter);
+        el.posterFooterTitleDisplay.style.fontSize = state.footerTitleSize + 'px';
+        renderStyledTextToElement(
+          el.posterFooterTitleDisplay,
+          state.footerTitle,
+          state.footerTitleColor,
+          state.highlightColor,
+          '',
+          '想说的话'
+        );
+        el.posterFooterTitleInput.value = state.footerTitle;
+        el.posterFooterTitleInput.style.fontSize = state.footerTitleSize + 'px';
+        el.posterFooterTitleInput.style.color = state.footerTitleColor;
+
+        el.posterFooterText.value = state.footerText;
+        el.posterFooterText.style.fontSize = state.footerTextSize + 'px';
+        el.posterFooterText.style.color = state.footerTextColor;
+
+        const fBorderW = Math.max(state.borderWidth, 1.5);
+        el.posterFooterBox.style.border = fBorderW + 'px solid ' + state.borderColor;
+        el.posterFooterBox.style.borderRadius = state.radius + 'px';
+        el.posterFooterBox.style.minHeight = state.footerHeight + 'px';
+        el.posterFooterBox.style.backgroundColor = state.footerBoxBg;
+      }
+
+      function renderAll() {
+        renderControls();
+        renderPoster();
+      }
+
+      // ---------- Upload Handlers ----------
+      function triggerSingleUpload(rowId, cellId) {
+        activeUploadTarget = { rowId: rowId, cellId: cellId };
+        el.singleFileInput.value = '';
+        el.singleFileInput.click();
+      }
+
+      el.singleFileInput.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file || !activeUploadTarget) return;
+        const row = state.rows.find(function (r) { return r.id === activeUploadTarget.rowId; });
+        if (!row) return;
+        const cell = row.cells.find(function (c) { return c.id === activeUploadTarget.cellId; });
+        if (!cell) return;
+        loadFileToCell(file, cell, function () {
+          renderPoster();
+          showToast('图片已上传');
+        });
+      });
+
+      el.btnBatchUpload.addEventListener('click', function () {
+        el.batchFileInput.value = '';
+        el.batchFileInput.click();
+      });
+
+      el.batchFileInput.addEventListener('change', function (e) {
+        const files = Array.from(e.target.files || []).filter(function (f) {
+          return f.type.startsWith('image/');
+        });
+        if (!files.length) return;
+        const allCells = [];
+        state.rows.forEach(function (r) {
+          r.cells.forEach(function (c) { allCells.push(c); });
+        });
+        let targets = allCells.filter(function (c) { return !c.image; });
+        if (!targets.length) targets = allCells;
+
+        const count = Math.min(files.length, targets.length);
+        let loaded = 0;
+        for (let i = 0; i < count; i++) {
+          loadFileToCell(files[i], targets[i], function () {
+            loaded++;
+            if (loaded === count) {
+              renderPoster();
+              showToast('已批量上传 ' + count + ' 张图片');
+            }
+          });
+        }
+      });
+
+      // ---------- High-Res Native Canvas PNG Export ----------
+      function drawRoundedRectPath(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function wrapStyledText(ctx, text, maxWidth, extraKeywords) {
+        const runs = parseStyledRuns(text, extraKeywords);
+        const paragraphs = [[]];
+        runs.forEach(function (run) {
+          for (let i = 0; i < run.text.length; i++) {
+            const ch = run.text[i];
+            if (ch === '\n') paragraphs.push([]);
+            else paragraphs[paragraphs.length - 1].push({ ch: ch, highlight: run.highlight });
+          }
+        });
+
+        const lines = [];
+        paragraphs.forEach(function (tokens) {
+          if (!tokens.length) {
+            lines.push([]);
+            return;
+          }
+          let curTokens = [];
+          let curStr = '';
+          for (let i = 0; i < tokens.length; i++) {
+            const tok = tokens[i];
+            const testStr = curStr + tok.ch;
+            if (ctx.measureText(testStr).width > maxWidth && curTokens.length > 0) {
+              lines.push(curTokens);
+              curTokens = [tok];
+              curStr = tok.ch;
+            } else {
+              curTokens.push(tok);
+              curStr = testStr;
+            }
+          }
+          if (curTokens.length > 0) lines.push(curTokens);
+        });
+
+        return lines.map(function (tokLine) {
+          const merged = [];
+          tokLine.forEach(function (t) {
+            if (merged.length > 0 && merged[merged.length - 1].highlight === t.highlight) {
+              merged[merged.length - 1].text += t.ch;
+            } else {
+              merged.push({ text: t.ch, highlight: t.highlight });
+            }
+          });
+          return merged;
+        });
+      }
+
+      function drawStyledLine(ctx, segments, anchorX, y, align, baseColor, highlightColor) {
+        if (!segments || !segments.length) return;
+        let totalW = 0;
+        segments.forEach(function (seg) {
+          totalW += ctx.measureText(seg.text).width;
+        });
+        let curX = anchorX;
+        if (align === 'center') curX = anchorX - totalW / 2;
+        else if (align === 'right') curX = anchorX - totalW;
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        segments.forEach(function (seg) {
+          ctx.fillStyle = seg.highlight ? highlightColor : baseColor;
+          ctx.fillText(seg.text, curX, y);
+          curX += ctx.measureText(seg.text).width;
+        });
+      }
+
+      function generatePosterDataUrl(scale) {
+        const W = 800;
+        const padX = 48;
+        const padTop = 50;
+        const padBottom = 50;
+        const innerW = W - padX * 2;
+        const maxCols = getMaxCols();
+        const gap = state.gap;
+        const rowGap = gap + 14;
+        const fontFamily = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif';
+
+        const dummy = document.createElement('canvas');
+        const mCtx = dummy.getContext('2d');
+        let curY = padTop;
+
+        // 1) Title
+        const titleLineH = Math.round(state.titleSize * 1.28);
+        mCtx.font = '700 ' + state.titleSize + 'px ' + fontFamily;
+        const titleLines = wrapStyledText(mCtx, state.title || '年度总结', innerW, state.titleHighlight);
+        const titleY = curY;
+        curY += titleLines.length * titleLineH;
+
+        // Subtitle
+        let subtitleLines = [];
+        const subtitleLineH = Math.round(state.subtitleSize * 1.4);
+        let subtitleY = curY + 6;
+        if (state.showSubtitle && state.subtitle.trim()) {
+          mCtx.font = '500 ' + state.subtitleSize + 'px ' + fontFamily;
+          subtitleLines = wrapStyledText(mCtx, state.subtitle, innerW, '');
+          curY = subtitleY + subtitleLines.length * subtitleLineH;
+        }
+        curY += 20;
+
+        // 2) Filler
+        const metaY = curY;
+        if (state.showMeta) {
+          curY += Math.round(state.fillerSize * 1.5) + 14;
+        }
+
+        // 3) Rows
+        const rowLayouts = [];
+        const baseCellW = (innerW - (maxCols - 1) * gap) / maxCols;
+        const capWeight = state.captionBold ? '600' : '400';
+        const capLineH = Math.round(state.captionSize * 1.42);
+        const subLineH = Math.round(state.subCaptionSize * 1.42);
+
+        state.rows.forEach(function (row) {
+          const n = row.cells.length;
+          const ratio = getRatioObj(row);
+          const cellW = state.alignMode === 'stretch' ? (innerW - (n - 1) * gap) / n : baseCellW;
+          const cellH = cellW * (ratio.h / ratio.w);
+          const rowTotalW = n * cellW + (n - 1) * gap;
+          const startX = state.alignMode === 'center' ? padX + (innerW - rowTotalW) / 2 : padX;
+
+          let maxCapH = 10;
+          const cellTextData = row.cells.map(function (cell) {
+            mCtx.font = capWeight + ' ' + state.captionSize + 'px ' + fontFamily;
+            const cLines = cell.caption && cell.caption.trim()
+              ? wrapStyledText(mCtx, cell.caption, cellW, '')
+              : [];
+
+            let sLines = [];
+            if (state.showSubCaption && cell.subCaption && cell.subCaption.trim()) {
+              mCtx.font = '400 ' + state.subCaptionSize + 'px ' + fontFamily;
+              sLines = wrapStyledText(mCtx, cell.subCaption, cellW, '');
+            }
+
+            let h = 10 + cLines.length * capLineH;
+            if (sLines.length > 0) h += 4 + sLines.length * subLineH;
+            if (h > maxCapH) maxCapH = h;
+            return { cLines: cLines, sLines: sLines };
+          });
+
+          rowLayouts.push({
+            row: row,
+            y: curY,
+            startX: startX,
+            cellW: cellW,
+            cellH: cellH,
+            cellTextData: cellTextData
+          });
+          curY += cellH + maxCapH + rowGap;
+        });
+
+        if (rowLayouts.length > 0) curY -= rowGap;
+
+        // 4) Stacked Footer
+        let footerTitleY = 0, footerBoxY = 0, footerBoxH = state.footerHeight;
+        let footerTitleLines = [], footerBodyLines = [];
+        const fTitleLineH = Math.round(state.footerTitleSize * 1.38);
+        const fBodyLineH = Math.round(state.footerTextSize * 1.65);
+
+        if (state.showFooter) {
+          curY += 26;
+          footerTitleY = curY;
+          mCtx.font = '700 ' + state.footerTitleSize + 'px ' + fontFamily;
+          footerTitleLines = wrapStyledText(mCtx, state.footerTitle || '想说的话', innerW, '');
+          curY += footerTitleLines.length * fTitleLineH + 10;
+
+          footerBoxY = curY;
+          mCtx.font = '400 ' + state.footerTextSize + 'px ' + fontFamily;
+          footerBodyLines = state.footerText && state.footerText.trim()
+            ? wrapStyledText(mCtx, state.footerText, innerW - 32, '')
+            : [];
+          footerBoxH = Math.max(state.footerHeight, footerBodyLines.length * fBodyLineH + 32);
+          curY += footerBoxH;
+        }
+
+        const totalH = Math.ceil(curY + padBottom);
+
+        // Actual Render
+        const canvas = document.createElement('canvas');
+        canvas.width = W * scale;
+        canvas.height = totalH * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+
+        // White base under transparent bg if user lowers bg alpha
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, totalH);
+        ctx.fillStyle = state.bgColor;
+        ctx.fillRect(0, 0, W, totalH);
+
+        // Title
+        ctx.font = '700 ' + state.titleSize + 'px ' + fontFamily;
+        titleLines.forEach(function (segs, i) {
+          drawStyledLine(ctx, segs, W / 2, titleY + i * titleLineH, 'center', state.titleColor, state.highlightColor);
+        });
+
+        // Subtitle
+        if (subtitleLines.length > 0) {
+          ctx.font = '500 ' + state.subtitleSize + 'px ' + fontFamily;
+          subtitleLines.forEach(function (segs, i) {
+            drawStyledLine(ctx, segs, W / 2, subtitleY + i * subtitleLineH, 'center', state.subtitleColor, state.highlightColor);
+          });
+        }
+
+        // Filler
+        if (state.showMeta) {
+          ctx.font = '500 ' + state.fillerSize + 'px ' + fontFamily;
+          ctx.fillStyle = state.fillerColor;
+          ctx.textBaseline = 'top';
+          const lbl = state.fillerLabel || '填表人：';
+          const val = state.fillerVal.trim();
+          const lblW = ctx.measureText(lbl).width;
+          const valW = val ? ctx.measureText(val).width : 120;
+          const totalMetaW = lblW + valW + 8;
+
+          let startMetaX = padX;
+          if (state.fillerAlign === 'center') startMetaX = (W - totalMetaW) / 2;
+          else if (state.fillerAlign === 'right') startMetaX = W - padX - totalMetaW;
+
+          ctx.textAlign = 'left';
+          ctx.fillText(lbl, startMetaX, metaY);
+          if (val) {
+            ctx.fillText(val, startMetaX + lblW + 4, metaY);
+          }
+          if (state.fillerUnderline) {
+            ctx.save();
+            ctx.strokeStyle = state.fillerColor;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            const lineY = metaY + state.fillerSize + 4;
+            ctx.moveTo(startMetaX + lblW + 2, lineY);
+            ctx.lineTo(startMetaX + lblW + Math.max(valW + 12, 128), lineY);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // Rows & Cells
+        rowLayouts.forEach(function (rl) {
+          rl.row.cells.forEach(function (cell, idx) {
+            const x = rl.startX + idx * (rl.cellW + gap);
+            const y = rl.y;
+            const w = rl.cellW;
+            const h = rl.cellH;
+
+            ctx.save();
+            drawRoundedRectPath(ctx, x, y, w, h, state.radius);
+            ctx.fillStyle = state.cellBg;
+            ctx.fill();
+            ctx.clip();
+
+            normalizeCell(cell);
+            const img = imgCache.get(cell.id);
+            if (img && img.naturalWidth > 0) {
+              const imgRatio = img.naturalWidth / img.naturalHeight;
+              const boxRatio = w / h;
+              let dx = x, dy = y, dw = w, dh = h;
+              if (cell.fit === 'cover') {
+                const z = cell.zoom || 1;
+                if (imgRatio > boxRatio) {
+                  dh = h * z;
+                  dw = h * imgRatio * z;
+                } else {
+                  dw = w * z;
+                  dh = (w / imgRatio) * z;
+                }
+                dx = x - (dw - w) * (cell.posX / 100);
+                dy = y - (dh - h) * (cell.posY / 100);
+              } else {
+                if (imgRatio > boxRatio) {
+                  dw = w; dh = w / imgRatio; dx = x; dy = y + (h - dh) / 2;
+                } else {
+                  dh = h; dw = h * imgRatio; dx = x + (w - dw) / 2; dy = y;
+                }
+              }
+              ctx.drawImage(img, dx, dy, dw, dh);
+            }
+            ctx.restore();
+
+            if (state.borderWidth > 0) {
+              ctx.save();
+              drawRoundedRectPath(ctx, x, y, w, h, state.radius);
+              ctx.lineWidth = state.borderWidth;
+              ctx.strokeStyle = state.borderColor;
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            const td = rl.cellTextData[idx];
+            let textY = y + h + 10;
+            if (td.cLines.length > 0) {
+              ctx.font = capWeight + ' ' + state.captionSize + 'px ' + fontFamily;
+              td.cLines.forEach(function (segs) {
+                drawStyledLine(ctx, segs, x + w / 2, textY, 'center', state.captionColor, state.highlightColor);
+                textY += capLineH;
+              });
+            }
+            if (td.sLines.length > 0) {
+              textY += 4;
+              ctx.font = '400 ' + state.subCaptionSize + 'px ' + fontFamily;
+              td.sLines.forEach(function (segs) {
+                drawStyledLine(ctx, segs, x + w / 2, textY, 'center', state.subCaptionColor, state.highlightColor);
+                textY += subLineH;
+              });
+            }
+          });
+        });
+
+        // Stacked Footer
+        if (state.showFooter) {
+          ctx.font = '700 ' + state.footerTitleSize + 'px ' + fontFamily;
+          footerTitleLines.forEach(function (segs, i) {
+            drawStyledLine(ctx, segs, padX, footerTitleY + i * fTitleLineH, 'left', state.footerTitleColor, state.highlightColor);
+          });
+
+          ctx.save();
+          drawRoundedRectPath(ctx, padX, footerBoxY, innerW, footerBoxH, state.radius);
+          ctx.fillStyle = state.footerBoxBg;
+          ctx.fill();
+          ctx.lineWidth = Math.max(state.borderWidth, 1.5);
+          ctx.strokeStyle = state.borderColor;
+          ctx.stroke();
+          ctx.restore();
+
+          if (footerBodyLines.length > 0) {
+            ctx.font = '400 ' + state.footerTextSize + 'px ' + fontFamily;
+            footerBodyLines.forEach(function (segs, i) {
+              drawStyledLine(ctx, segs, padX + 16, footerBoxY + 16 + i * fBodyLineH, 'left', state.footerTextColor, state.highlightColor);
+            });
+          }
+        }
+
+        return canvas.toDataURL('image/png');
+      }
+
+      // ---------- Inline Rich Display <-> Input ----------
+      function bindInlineRichEdit(displayEl, inputEl, getVal, setVal) {
+        displayEl.addEventListener('click', function () {
+          inputEl.value = getVal();
+          displayEl.classList.add('hidden');
+          inputEl.classList.remove('hidden');
+          inputEl.focus();
+        });
+        inputEl.addEventListener('input', function () {
+          setVal(inputEl.value);
+          scheduleSave();
+        });
+        function done() {
+          inputEl.classList.add('hidden');
+          displayEl.classList.remove('hidden');
+          renderPoster();
+        }
+        inputEl.addEventListener('blur', done);
+        inputEl.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            inputEl.blur();
+          }
+        });
+      }
+
+      bindInlineRichEdit(
+        el.posterTitleDisplay, el.posterTitleInput,
+        function () { return state.title; },
+        function (v) { state.title = v; el.inputTitle.value = v; }
+      );
+      bindInlineRichEdit(
+        el.posterSubtitleDisplay, el.posterSubtitleInput,
+        function () { return state.subtitle; },
+        function (v) { state.subtitle = v; el.inputSubtitle.value = v; }
+      );
+      bindInlineRichEdit(
+        el.posterFooterTitleDisplay, el.posterFooterTitleInput,
+        function () { return state.footerTitle; },
+        function (v) { state.footerTitle = v; el.inputFooterTitle.value = v; }
+      );
+
+      // ---------- UI Event Bindings ----------
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const t = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(function (b) {
+            b.classList.toggle('active', b.dataset.tab === t);
+          });
+          ['layout', 'text', 'style'].forEach(function (name) {
+            document.getElementById('pane-' + name).classList.toggle('hidden', name !== t);
+          });
+        });
+      });
+
+      // Pure Layout Templates (Preserve current color scheme AND uploaded images!)
+      document.querySelectorAll('.preset-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const layoutId = btn.dataset.layout;
+          const oldImages = [];
+          state.rows.forEach(function (r) {
+            r.cells.forEach(function (c) {
+              if (c.image) {
+                normalizeCell(c);
+                oldImages.push({ image: c.image, imgObj: imgCache.get(c.id), fit: c.fit, posX: c.posX, posY: c.posY, zoom: c.zoom });
+              }
+            });
+          });
+
+          const tpl = getLayoutTemplate(layoutId);
+          state.activeLayout = tpl.layoutId;
+          state.title = tpl.title;
+          state.showSubtitle = tpl.showSubtitle;
+          state.showSubCaption = tpl.showSubCaption;
+          state.alignMode = tpl.alignMode;
+          state.globalRatio = tpl.globalRatio;
+          state.rows = tpl.rows;
+
+          let idx = 0;
+          state.rows.forEach(function (r) {
+            r.cells.forEach(function (c) {
+              if (idx < oldImages.length) {
+                c.image = oldImages[idx].image;
+                c.fit = oldImages[idx].fit;
+                c.posX = oldImages[idx].posX;
+                c.posY = oldImages[idx].posY;
+                c.zoom = oldImages[idx].zoom;
+                if (oldImages[idx].imgObj) imgCache.set(c.id, oldImages[idx].imgObj);
+                idx++;
+              }
+            });
+          });
+
+          renderAll();
+          scheduleSave();
+          showToast('已切换排版（当前配色已保留）');
+        });
+      });
+
+      // Align / Ratio / Add Row / Gap
+      document.querySelectorAll('.align-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.alignMode = btn.dataset.align;
+          renderAll();
+          scheduleSave();
+        });
+      });
+
+      document.querySelectorAll('.ratio-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.globalRatio = btn.dataset.ratio;
+          renderAll();
+          scheduleSave();
+        });
+      });
+
+      el.btnAddRow.addEventListener('click', function () {
+        if (state.rows.length >= 10) {
+          showToast('最多支持 10 行');
+          return;
+        }
+        const prevCount = state.rows.length ? state.rows[state.rows.length - 1].cells.length : 4;
+        const labels = [];
+        for (let i = 1; i <= prevCount; i++) labels.push(['标题 ' + i, '点击添加标注']);
+        state.rows.push(makeRow(labels));
+        state.activeLayout = '';
+        renderAll();
+        scheduleSave();
+      });
+
+      el.inputGap.addEventListener('input', function () {
+        state.gap = parseInt(el.inputGap.value, 10);
+        el.gapVal.textContent = state.gap + 'px';
+        renderPoster();
+        scheduleSave();
+      });
+
+      // Text Controls
+      el.inputTitle.addEventListener('input', function () { state.title = el.inputTitle.value; renderPoster(); scheduleSave(); });
+      el.inputTitleSize.addEventListener('input', function () {
+        state.titleSize = parseInt(el.inputTitleSize.value, 10);
+        el.titleSizeVal.textContent = state.titleSize + 'px';
+        renderPoster();
+        scheduleSave();
+      });
+      el.inputTitleHighlight.addEventListener('input', function () { state.titleHighlight = el.inputTitleHighlight.value; renderPoster(); scheduleSave(); });
+
+      el.toggleSubtitle.addEventListener('change', function () { state.showSubtitle = el.toggleSubtitle.checked; renderPoster(); scheduleSave(); });
+      el.inputSubtitle.addEventListener('input', function () { state.subtitle = el.inputSubtitle.value; renderPoster(); scheduleSave(); });
+      el.inputSubtitleSize.addEventListener('input', function () {
+        state.subtitleSize = parseInt(el.inputSubtitleSize.value, 10);
+        el.subtitleSizeVal.textContent = state.subtitleSize + 'px';
+        renderPoster();
+        scheduleSave();
+      });
+
+      el.toggleMeta.addEventListener('change', function () { state.showMeta = el.toggleMeta.checked; renderPoster(); scheduleSave(); });
+      el.inputFillerLabel.addEventListener('input', function () { state.fillerLabel = el.inputFillerLabel.value; renderPoster(); scheduleSave(); });
+      el.inputFillerVal.addEventListener('input', function () { state.fillerVal = el.inputFillerVal.value; el.fillerValInline.value = state.fillerVal; scheduleSave(); });
+      el.fillerValInline.addEventListener('input', function () { state.fillerVal = el.fillerValInline.value; el.inputFillerVal.value = state.fillerVal; scheduleSave(); });
+      el.inputFillerSize.addEventListener('input', function () {
+        state.fillerSize = parseInt(el.inputFillerSize.value, 10);
+        el.fillerSizeVal.textContent = state.fillerSize + 'px';
+        renderPoster();
+        scheduleSave();
+      });
+      el.toggleFillerUnderline.addEventListener('change', function () { state.fillerUnderline = el.toggleFillerUnderline.checked; renderPoster(); scheduleSave(); });
+      document.querySelectorAll('.falign-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.fillerAlign = btn.dataset.falign;
+          renderAll();
+          scheduleSave();
+        });
+      });
+
+      el.toggleSubCaption.addEventListener('change', function () { state.showSubCaption = el.toggleSubCaption.checked; renderPoster(); scheduleSave(); });
+      el.inputCaptionSize.addEventListener('input', function () {
+        state.captionSize = parseInt(el.inputCaptionSize.value, 10);
+        el.captionSizeVal.textContent = state.captionSize + 'px';
+        renderPoster();
+        scheduleSave();
+      });
+      el.toggleCaptionBold.addEventListener('change', function () { state.captionBold = el.toggleCaptionBold.checked; renderPoster(); scheduleSave(); });
+      el.inputSubCaptionSize.addEventListener('input', function () {
+        state.subCaptionSize = parseInt(el.inputSubCaptionSize.value, 10);
+        el.subCaptionSizeVal.textContent = state.subCaptionSize + 'px';
+        renderPoster();
+        scheduleSave();
+      });
+
+      el.toggleFooter.addEventListener('change', function () { state.showFooter = el.toggleFooter.checked; renderPoster(); scheduleSave(); });
+      el.inputFooterTitle.addEventListener('input', function () { state.footerTitle = el.inputFooterTitle.value; renderPoster(); scheduleSave(); });
+      el.inputFooterTitleSize.addEventListener('input', function () {
+        state.footerTitleSize = parseInt(el.inputFooterTitleSize.value, 10);
+        el.footerTitleSizeVal.textContent = state.footerTitleSize + 'px';
+        renderPoster();
+        scheduleSave();
+      });
+      el.inputFooterText.addEventListener('input', function () { state.footerText = el.inputFooterText.value; el.posterFooterText.value = state.footerText; scheduleSave(); });
+      el.posterFooterText.addEventListener('input', function () { state.footerText = el.posterFooterText.value; el.inputFooterText.value = state.footerText; scheduleSave(); });
+      el.inputFooterTextSize.addEventListener('input', function () {
+        state.footerTextSize = parseInt(el.inputFooterTextSize.value, 10);
+        el.footerTextSizeVal.textContent = state.footerTextSize + 'px';
+        renderPoster();
+        scheduleSave();
+      });
+      el.inputFooterHeight.addEventListener('input', function () {
+        state.footerHeight = parseInt(el.inputFooterHeight.value, 10);
+        el.footerHeightVal.textContent = state.footerHeight + 'px';
+        renderPoster();
+        scheduleSave();
+      });
+
+      // Style Controls
+      document.querySelectorAll('.swatch-btn[data-ckey]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          openColorPicker(btn.dataset.ckey, btn.dataset.clabel);
+        });
+      });
+
+      el.inputBorderWidth.addEventListener('input', function () {
+        state.borderWidth = parseFloat(el.inputBorderWidth.value);
+        el.borderWidthVal.textContent = state.borderWidth + 'px';
+        state.activeScheme = '';
+        renderSchemeButtons();
+        renderPoster();
+        scheduleSave();
+      });
+
+      el.inputRadius.addEventListener('input', function () {
+        state.radius = parseInt(el.inputRadius.value, 10);
+        el.radiusVal.textContent = state.radius + 'px';
+        state.activeScheme = '';
+        renderSchemeButtons();
+        renderPoster();
+        scheduleSave();
+      });
+
+      // Clear & Reset
+      el.btnClearImages.addEventListener('click', function () {
+        openConfirm('清空所有图片', '确定要清空所有格子中已上传的图片吗？文字、排版和配色都会保留。', function () {
+          state.rows.forEach(function (r) {
+            r.cells.forEach(function (c) { c.image = null; });
+          });
+          imgCache.clear();
+          closeImageEditor();
+          renderPoster();
+          scheduleSave();
+          showToast('已清空所有图片');
+        });
+      });
+
+      el.btnResetAll.addEventListener('click', function () {
+        openConfirm('重置并清空本地缓存', '确定要清空浏览器保存记录，并恢复为默认的白底黑字 12 月年度总结吗？', function () {
+          imgCache.clear();
+          state = createDefaultState();
+          clearAllStorage().then(function () {
+            renderAll();
+            showToast('已重置并清空本地缓存');
+          });
+        });
+      });
+
+      el.btnConfirmX.addEventListener('click', closeConfirm);
+      el.btnConfirmCancel.addEventListener('click', closeConfirm);
+      el.btnConfirmOk.addEventListener('click', function () {
+        if (pendingConfirmFn) pendingConfirmFn();
+        closeConfirm();
+      });
+      el.confirmModal.addEventListener('click', function (e) {
+        if (e.target === el.confirmModal) closeConfirm();
+      });
+
+      // Export Modal
+      el.btnExport.addEventListener('click', function () {
+        latestExportDataUrl = generatePosterDataUrl(exportScale);
+        el.exportPreviewImg.src = latestExportDataUrl;
+        el.exportModal.classList.add('open');
+        const eb = document.getElementById('export-body');
+        if (eb) eb.scrollTop = 0;
+      });
+
+      el.btnCloseExport.addEventListener('click', function () {
+        el.exportModal.classList.remove('open');
+      });
+      el.exportModal.addEventListener('click', function (e) {
+        if (e.target === el.exportModal) el.exportModal.classList.remove('open');
+      });
+
+      document.querySelectorAll('.scale-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          exportScale = parseInt(btn.dataset.scale, 10) || 2;
+          document.querySelectorAll('.scale-btn').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          latestExportDataUrl = generatePosterDataUrl(exportScale);
+          el.exportPreviewImg.src = latestExportDataUrl;
+          showToast('已切换为 ' + exportScale + 'x 清晰度');
+        });
+      });
+
+      el.btnDownloadPng.addEventListener('click', function () {
+        if (!latestExportDataUrl) return;
+        const a = document.createElement('a');
+        const safeName = (state.title || '年度总结').replace(/[\[\]\\/:*?"<>|]/g, '').trim() || '年度总结';
+        a.download = safeName + '.png';
+        a.href = latestExportDataUrl;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('开始下载 PNG 图片');
+      });
+
+      // ---------- Floating Bottom Image Editor Controller ----------
+      function getSelectedCell() {
+        if (!selectedCellRef) return null;
+        const row = state.rows.find(function (r) { return r.id === selectedCellRef.rowId; });
+        if (!row) return null;
+        const cell = row.cells.find(function (c) { return c.id === selectedCellRef.cellId; });
+        return cell && cell.image ? normalizeCell(cell) : null;
+      }
+
+      function syncImageEditorBar() {
+        const cell = getSelectedCell();
+        if (!cell) {
+          el.imgEditorBar.classList.add('hidden');
+          return;
+        }
+        el.imgEditorBar.classList.remove('hidden');
+        el.ieFit.textContent = cell.fit === 'cover' ? '自适应铺满' : '完整显示';
+        el.ieControls.classList.toggle('hidden', cell.fit !== 'cover');
+        el.iePosX.value = cell.posX;
+        el.iePosXVal.textContent = Math.round(cell.posX) + '%';
+        el.iePosY.value = cell.posY;
+        el.iePosYVal.textContent = Math.round(cell.posY) + '%';
+        el.ieZoom.value = cell.zoom;
+        el.ieZoomVal.textContent = cell.zoom.toFixed(1) + 'x';
+      }
+
+      function openImageEditor(rowId, cellId) {
+        selectedCellRef = { rowId: rowId, cellId: cellId };
+        renderPoster();
+        syncImageEditorBar();
+      }
+
+      function closeImageEditor() {
+        if (!selectedCellRef) return;
+        selectedCellRef = null;
+        el.imgEditorBar.classList.add('hidden');
+        renderPoster();
+      }
+
+      el.ieClose.addEventListener('click', closeImageEditor);
+      el.ieReplace.addEventListener('click', function () {
+        if (!selectedCellRef) return;
+        triggerSingleUpload(selectedCellRef.rowId, selectedCellRef.cellId);
+      });
+      el.ieFit.addEventListener('click', function () {
+        const cell = getSelectedCell();
+        if (!cell) return;
+        cell.fit = cell.fit === 'cover' ? 'contain' : 'cover';
+        renderPoster();
+        syncImageEditorBar();
+        scheduleSave();
+      });
+      el.ieReset.addEventListener('click', function () {
+        const cell = getSelectedCell();
+        if (!cell) return;
+        cell.fit = 'cover';
+        cell.posX = 50;
+        cell.posY = 50;
+        cell.zoom = 1;
+        renderPoster();
+        syncImageEditorBar();
+        scheduleSave();
+      });
+
+      function updateSelectedImageTransform(dx, dy, dz) {
+        const cell = getSelectedCell();
+        if (!cell) return;
+        if (dx !== null) cell.posX = Math.min(100, Math.max(0, dx));
+        if (dy !== null) cell.posY = Math.min(100, Math.max(0, dy));
+        if (dz !== null) cell.zoom = Math.min(2, Math.max(1, Math.round(dz * 20) / 20));
+        renderPoster();
+        syncImageEditorBar();
+        scheduleSave();
+      }
+
+      el.iePosX.addEventListener('input', function () { updateSelectedImageTransform(parseFloat(el.iePosX.value), null, null); });
+      el.iePosY.addEventListener('input', function () { updateSelectedImageTransform(null, parseFloat(el.iePosY.value), null); });
+      el.ieZoom.addEventListener('input', function () { updateSelectedImageTransform(null, null, parseFloat(el.ieZoom.value)); });
+
+      el.ieLeft.addEventListener('click', function () {
+        const cell = getSelectedCell();
+        if (cell) updateSelectedImageTransform(cell.posX - 10, null, null);
+      });
+      el.ieRight.addEventListener('click', function () {
+        const cell = getSelectedCell();
+        if (cell) updateSelectedImageTransform(cell.posX + 10, null, null);
+      });
+      el.ieUp.addEventListener('click', function () {
+        const cell = getSelectedCell();
+        if (cell) updateSelectedImageTransform(null, cell.posY - 10, null);
+      });
+      el.ieDown.addEventListener('click', function () {
+        const cell = getSelectedCell();
+        if (cell) updateSelectedImageTransform(null, cell.posY + 10, null);
+      });
+      el.ieZoomOut.addEventListener('click', function () {
+        const cell = getSelectedCell();
+        if (cell) updateSelectedImageTransform(null, null, cell.zoom - 0.1);
+      });
+      el.ieZoomIn.addEventListener('click', function () {
+        const cell = getSelectedCell();
+        if (cell) updateSelectedImageTransform(null, null, cell.zoom + 0.1);
+      });
+
+      // Clicking outside cells & editor bar closes the floating image toolbar
+      document.addEventListener('click', function (e) {
+        if (!selectedCellRef) return;
+        if (el.imgEditorBar.contains(e.target)) return;
+        if (e.target.closest && e.target.closest('.cell-box')) return;
+        closeImageEditor();
+      });
+
+      // ---------- Anti-Accidental-Touch Slider Enhancement ----------
+      function enhanceSlidersWithGuard() {
+        document.querySelectorAll('input[type="range"].ui-slider').forEach(function (slider) {
+          // 1) Touch scroll direction guard (vertical scroll restores value)
+          let startX = 0, startY = 0, startVal = slider.value, cancelled = false;
+          slider.addEventListener('touchstart', function (e) {
+            if (!e.touches || !e.touches[0]) return;
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            startVal = slider.value;
+            cancelled = false;
+          }, { passive: true });
+          slider.addEventListener('touchmove', function (e) {
+            if (cancelled || !e.touches || !e.touches[0]) return;
+            const dx = Math.abs(e.touches[0].clientX - startX);
+            const dy = Math.abs(e.touches[0].clientY - startY);
+            if (dy > dx + 8) {
+              cancelled = true;
+              slider.value = startVal;
+              slider.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+          }, { passive: true });
+
+          // 2) Add flanking - / + step buttons for sidebar sliders (skip image editor sliders which already have direction buttons)
+          if (slider.closest('.img-editor-bar')) return;
+          if (slider.parentElement && slider.parentElement.classList.contains('slider-guard-wrap')) return;
+
+          const wrap = document.createElement('div');
+          wrap.className = 'slider-guard-wrap';
+          slider.parentNode.insertBefore(wrap, slider);
+
+          const step = parseFloat(slider.step) || 1;
+          const min = parseFloat(slider.min);
+          const max = parseFloat(slider.max);
+
+          const btnDec = document.createElement('button');
+          btnDec.type = 'button';
+          btnDec.className = 'slider-step-btn';
+          btnDec.textContent = '−';
+          btnDec.setAttribute('aria-label', '减小');
+          btnDec.addEventListener('click', function () {
+            const next = Math.max(min, Math.round((parseFloat(slider.value) - step) * 100) / 100);
+            slider.value = next;
+            slider.dispatchEvent(new Event('input', { bubbles: true }));
+          });
+
+          const btnInc = document.createElement('button');
+          btnInc.type = 'button';
+          btnInc.className = 'slider-step-btn';
+          btnInc.textContent = '+';
+          btnInc.setAttribute('aria-label', '增大');
+          btnInc.addEventListener('click', function () {
+            const next = Math.min(max, Math.round((parseFloat(slider.value) + step) * 100) / 100);
+            slider.value = next;
+            slider.dispatchEvent(new Event('input', { bubbles: true }));
+          });
+
+          wrap.appendChild(btnDec);
+          wrap.appendChild(slider);
+          wrap.appendChild(btnInc);
+        });
+      }
+
+      enhanceSlidersWithGuard();
+
+      // ---------- Boot ----------
+      loadSavedState().then(function (restored) {
+        renderAll();
+        if (restored) {
+          hydrateImagesFromState(function () {
+            renderPoster();
+          });
+          const statusEl = document.getElementById('save-status');
+          if (statusEl) statusEl.textContent = '已恢复上次记录';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

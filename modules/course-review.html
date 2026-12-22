@@ -1,0 +1,2303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>期末教评生成器</title>
+  <style>
+    :root {
+      --ui-bg: #f3f4f6;
+      --ui-surface: #ffffff;
+      --ui-surface-2: #f8f9fb;
+      --ui-border: #e5e7eb;
+      --ui-border-strong: #d1d5db;
+      --ui-text: #18181b;
+      --ui-muted: #71717a;
+      --ui-radius: 14px;
+      --accent: #35a79c;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--ui-bg);
+      color: var(--ui-text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Inter", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea, select { font-family: inherit; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 99px; }
+
+    /* Top Bar */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 54px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--ui-border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: #35a79c;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--ui-muted);
+      margin: 0;
+      display: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--ui-border-strong);
+      background: #fff;
+      color: #27272a;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn:hover { background: #f4f4f5; }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: #18181b;
+      border-color: #18181b;
+      color: #fff;
+    }
+    .btn-primary:hover { background: #27272a; }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-accent:hover { filter: brightness(0.94); }
+
+    .btn-danger-outline {
+      border-color: #fecaca;
+      color: #dc2626;
+      background: #fff;
+    }
+    .btn-danger-outline:hover { background: #fef2f2; }
+
+    .btn-sm {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    /* Main Split */
+    .app-main {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 54px);
+    }
+
+    /* Preview Stage */
+    .preview-stage {
+      background-color: #eaedf2;
+      background-image: radial-gradient(rgba(0, 0, 0, 0.06) 1px, transparent 1px);
+      background-size: 16px 16px;
+      padding: 16px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      order: 1;
+    }
+
+    .stage-bar {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 11px;
+      color: #52525b;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    /* Phone Evaluation Card */
+    .eval-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.11);
+      overflow: hidden;
+      position: relative;
+      color: #18181b;
+    }
+
+    /* Optional Top App Bar */
+    .eval-topbar {
+      height: 44px;
+      background: #f5f7f6;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #3f3f46;
+      border-bottom: 1px solid #edf0ef;
+    }
+
+    /* Teacher Header Area */
+    .eval-hero {
+      padding: 18px 16px 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #f9fbfa 100%);
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .eval-hero-left {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .teacher-title-line {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .teacher-prefix {
+      font-size: 20px;
+      font-weight: 700;
+      color: #18181b;
+    }
+
+    .teacher-name {
+      font-size: 22px;
+      font-weight: 800;
+      color: #111827;
+      letter-spacing: 0.02em;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #eef2f1;
+    }
+
+    .info-icon {
+      width: 18px;
+      height: 18px;
+      color: #9ca3af;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .info-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b7280;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .info-value {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1f2937;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Right Portrait Photo */
+    .teacher-photo-box {
+      width: 112px;
+      flex-shrink: 0;
+      aspect-ratio: 3 / 4;
+      align-self: flex-start;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #e9eef2;
+      border: 1px solid #e2e8f0;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+    }
+
+    .teacher-photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 20%;
+      display: block;
+    }
+
+    .photo-del-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(24, 24, 27, 0.65);
+      color: #fff;
+      font-size: 13px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .photo-del-btn:hover { background: rgba(220, 38, 38, 0.9); }
+
+    /* Tabs Strip */
+    .eval-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid #f0f2f2;
+      border-bottom: 1px solid #ebeef0;
+      background: #fff;
+    }
+
+    .eval-tab {
+      position: relative;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: #71717a;
+    }
+
+    .eval-tab.active {
+      color: var(--accent);
+    }
+
+    .eval-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 14%;
+      right: 14%;
+      bottom: 0;
+      height: 2.5px;
+      border-radius: 99px;
+      background: var(--accent);
+    }
+
+    /* Comments List */
+    .eval-comments {
+      padding: 4px 16px 24px;
+      background: #fff;
+    }
+
+    .comment-item {
+      padding: 14px 0;
+      border-bottom: 1px solid #f1f3f5;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .comment-item:last-child {
+      border-bottom: none;
+    }
+
+    .comment-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .comment-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      cursor: pointer;
+      position: relative;
+      background: #8cc2df;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .comment-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .comment-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .comment-author {
+      font-size: 14px;
+      font-weight: 600;
+      color: #27272a;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .comment-time {
+      font-size: 12px;
+      color: #a1a1aa;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .comment-likes {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #52525b;
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+      user-select: none;
+    }
+
+    .comment-likes.liked {
+      color: var(--accent);
+    }
+
+    .comment-body {
+      font-size: 14.5px;
+      color: #18181b;
+      line-height: 1.55;
+      padding-left: 4px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Optional Floating Feedback Pill */
+    .floating-feedback {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #74c4e8 0%, #52addb 100%);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(82, 173, 219, 0.42);
+      pointer-events: none;
+    }
+
+    .eval-comments.has-fab {
+      padding-bottom: 76px;
+    }
+
+    /* Controls Panel */
+    .controls-panel {
+      background: var(--ui-bg);
+      padding: 12px 12px 32px;
+      order: 2;
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--ui-border);
+      background: #fff;
+      color: #52525b;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: #18181b;
+      border-color: #18181b;
+      color: #fff;
+    }
+
+    .tab-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: var(--ui-radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .card-hint {
+      font-size: 11px;
+      color: var(--ui-muted);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #3f3f46;
+    }
+
+    .text-input, .textarea-input, .select-input {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--ui-border-strong);
+      background: #fff;
+      font-size: 13px;
+      color: #18181b;
+      outline: none;
+    }
+
+    .text-input:focus, .textarea-input:focus, .select-input:focus {
+      border-color: #18181b;
+    }
+
+    .textarea-input { resize: vertical; line-height: 1.5; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Comment Editor Card */
+    .comment-ed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .comment-ed-card {
+      border: 1px solid var(--ui-border);
+      background: var(--ui-surface-2);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .comment-ed-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mini-avatar-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px 3px 4px;
+      border-radius: 99px;
+      border: 1px solid var(--ui-border-strong);
+      background: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      color: #3f3f46;
+      cursor: pointer;
+    }
+
+    .mini-avatar-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #8cc2df;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-avatar-dot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .icon-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--ui-border);
+      background: #fff;
+      color: #52525b;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover { background: #f4f4f5; color: #18181b; }
+    .icon-btn.del:hover { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+
+    /* Accent Presets */
+    .accent-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .accent-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--ui-border);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .accent-btn.active {
+      border-color: #18181b;
+      box-shadow: inset 0 0 0 1px #18181b;
+    }
+
+    .accent-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    /* Toggle Switch */
+    .toggle-switch {
+      position: relative;
+      width: 34px;
+      height: 20px;
+      display: inline-block;
+    }
+
+    .toggle-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: #d4d4d8;
+      border-radius: 99px;
+      transition: background 0.18s;
+      cursor: pointer;
+    }
+
+    .toggle-track::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.18s;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .toggle-switch input:checked + .toggle-track { background: #18181b; }
+    .toggle-switch input:checked + .toggle-track::after { transform: translateX(14px); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+      width: 100%;
+      max-width: 500px;
+      max-height: 86vh;
+      max-height: 86dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-card.narrow { max-width: 330px; }
+
+    .modal-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--ui-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-title { font-size: 14px; font-weight: 700; margin: 0; }
+    .modal-sub { font-size: 11px; color: var(--ui-muted); margin: 2px 0 0; }
+
+    .modal-close {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: #71717a;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .modal-close:hover { background: #f4f4f5; color: #18181b; }
+
+    .export-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px;
+      background: #f4f4f5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .export-body img {
+      max-width: 100%;
+      height: auto;
+      flex-shrink: 0;
+      display: block;
+      margin: 0 auto;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    }
+
+    .export-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--ui-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--ui-border-strong);
+      background: #fff;
+      color: #3f3f46;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .seg-btn.active { background: #18181b; border-color: #18181b; color: #fff; font-weight: 600; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      padding: 8px 16px;
+      border-radius: 99px;
+      background: rgba(24, 24, 27, 0.94);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 500;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+    .hidden { display: none !important; }
+
+    @media (min-width: 960px) {
+      .brand-sub { display: block; }
+      .app-main { flex-direction: row; align-items: stretch; }
+      .controls-panel {
+        order: 1;
+        width: 390px;
+        flex-shrink: 0;
+        height: calc(100vh - 54px);
+        position: sticky;
+        top: 54px;
+        overflow-y: auto;
+        border-right: 1px solid var(--ui-border);
+        background: #f8f9fb;
+        padding: 14px;
+      }
+      .preview-stage {
+        order: 2;
+        flex: 1;
+        padding: 26px 32px 48px;
+        overflow-y: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+      </div>
+      <div style="min-width:0;">
+        <h1 class="brand-title">期末教评生成器</h1>
+        <p class="brand-sub">自定义教师信息与学生评论 · 随机时间/点赞 · 高清导出</p>
+      </div>
+    </div>
+
+    <button id="btn-export" type="button" class="btn btn-primary">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+        <circle cx="12" cy="13" r="4"></circle>
+      </svg>
+      <span>导出截图</span>
+    </button>
+  </header>
+
+  <main class="app-main">
+
+    <!-- Preview Stage -->
+    <section class="preview-stage">
+      <div class="stage-bar">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span id="status-summary">共 5 条评论</span>
+        </div>
+        <span id="save-status">自动保存已开启</span>
+      </div>
+
+      <div id="eval-card" class="eval-card">
+        <!-- Optional App Top Bar -->
+        <div id="eval-topbar" class="eval-topbar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg>
+        </div>
+
+        <!-- Teacher Header -->
+        <div class="eval-hero">
+          <div class="eval-hero-left">
+            <div class="teacher-title-line">
+              <span id="view-teacher-prefix" class="teacher-prefix">教师：</span>
+              <span id="view-teacher-name" class="teacher-name">林知序</span>
+            </div>
+
+            <div class="info-row">
+              <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+                <line x1="12" y1="17" x2="12" y2="21"></line>
+              </svg>
+              <span id="view-course-label" class="info-label">课程简介</span>
+              <div id="view-course-desc" class="info-value">现代艺术与视觉叙事</div>
+            </div>
+
+            <div class="info-row">
+              <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <span id="view-bio-label" class="info-label">教师简介</span>
+              <div id="view-teacher-bio" class="info-value">不点名不考勤，期末作业自由发挥</div>
+            </div>
+          </div>
+
+          <div id="teacher-photo-box" class="teacher-photo-box" title="点击上传教师照片">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="eval-tabs">
+          <div id="view-tab1" class="eval-tab active">课程评论</div>
+          <div id="view-tab2" class="eval-tab">教学反馈</div>
+        </div>
+
+        <!-- Comments -->
+        <div id="eval-comments" class="eval-comments"></div>
+
+        <!-- Optional Floating Feedback Button -->
+        <div id="eval-fab" class="floating-feedback hidden">反馈</div>
+      </div>
+    </section>
+
+    <!-- Controls Sidebar -->
+    <aside class="controls-panel">
+      <div class="tab-bar">
+        <button data-tab="comments" type="button" class="tab-btn active">评论管理</button>
+        <button data-tab="random" type="button" class="tab-btn">随机生成</button>
+        <button data-tab="teacher" type="button" class="tab-btn">教师与样式</button>
+      </div>
+
+      <!-- TAB 1: COMMENTS -->
+      <div id="pane-comments" class="tab-pane">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">同学评论列表</h2>
+            <button id="btn-add-comment" type="button" class="btn btn-primary btn-sm">+ 添加评论</button>
+          </div>
+          <div class="card-hint">头像默认为匿名头像，点击每条的「头像」可上传自定义图片，昵称、时间、点赞均可自由修改。</div>
+          <div id="comment-ed-list" class="comment-ed-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: RANDOM GENERATORS -->
+      <div id="pane-random" class="tab-pane hidden">
+
+        <!-- Random Date Range -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">批量随机生成日期</h2>
+            <span class="card-hint">按时间顺序排布</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <span class="field-label">开始日期</span>
+              <input id="rand-date-start" type="date" class="text-input" />
+            </div>
+            <div class="field">
+              <span class="field-label">结束日期</span>
+              <input id="rand-date-end" type="date" class="text-input" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <span class="field-label">排列顺序</span>
+              <select id="rand-date-order" class="select-input">
+                <option value="asc">从早到晚（升序）</option>
+                <option value="desc">从晚到早（降序）</option>
+              </select>
+            </div>
+            <div class="field">
+              <span class="field-label">时间格式</span>
+              <select id="rand-date-fmt" class="select-input">
+                <option value="full">含秒 (HH:mm:ss)</option>
+                <option value="short">不含秒 (HH:mm)</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="btn-gen-dates" type="button" class="btn btn-accent" style="width:100%;">一键随机生成并排序日期</button>
+        </div>
+
+        <!-- Random Likes -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">批量随机生成点赞数</h2>
+            <span class="card-hint">自定义区间范围</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <span class="field-label">最小点赞数</span>
+              <input id="rand-like-min" type="number" min="0" max="99999" class="text-input" value="20" />
+            </div>
+            <div class="field">
+              <span class="field-label">最大点赞数</span>
+              <input id="rand-like-max" type="number" min="0" max="99999" class="text-input" value="200" />
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">排序方式</span>
+            <select id="rand-like-order" class="select-input">
+              <option value="desc">从高到低（热评顺序，推荐）</option>
+              <option value="random">完全随机分布</option>
+            </select>
+          </div>
+
+          <button id="btn-gen-likes" type="button" class="btn btn-accent" style="width:100%;">一键随机生成点赞数</button>
+        </div>
+
+        <!-- Quick All-in-One Random -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">全部一键刷新</h2>
+          </div>
+          <div class="card-hint">同时按上方设定的区间重新生成所有评论的日期与点赞数。</div>
+          <button id="btn-gen-both" type="button" class="btn btn-primary" style="width:100%;">一键同时随机日期 + 点赞</button>
+        </div>
+
+      </div>
+
+      <!-- TAB 3: TEACHER & STYLE -->
+      <div id="pane-teacher" class="tab-pane hidden">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">教师与课程信息</h2>
+            <button id="btn-upload-teacher" type="button" class="btn btn-sm">上传照片</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <span class="field-label">称呼前缀</span>
+              <input id="in-teacher-prefix" type="text" class="text-input" placeholder="教师：" />
+            </div>
+            <div class="field">
+              <span class="field-label">教师姓名</span>
+              <input id="in-teacher-name" type="text" class="text-input" placeholder="输入姓名" />
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">课程简介</span>
+            <input id="in-course-desc" type="text" class="text-input" placeholder="例如：生鱼片的挑选与烹饪" />
+          </div>
+
+          <div class="field">
+            <span class="field-label">教师简介（支持换行）</span>
+            <textarea id="in-teacher-bio" rows="2" class="textarea-input" placeholder="输入教师简介"></textarea>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">页面外观与开关</h2>
+          </div>
+
+          <div class="field">
+            <span class="field-label">主题强调色</span>
+            <div class="accent-row">
+              <button data-accent="#35a79c" type="button" class="accent-btn active"><span class="accent-dot" style="background:#35a79c;"></span><span>青绿</span></button>
+              <button data-accent="#3b82f6" type="button" class="accent-btn"><span class="accent-dot" style="background:#3b82f6;"></span><span>校园蓝</span></button>
+              <button data-accent="#18181b" type="button" class="accent-btn"><span class="accent-dot" style="background:#18181b;"></span><span>极简黑</span></button>
+              <button data-accent="#d97757" type="button" class="accent-btn"><span class="accent-dot" style="background:#d97757;"></span><span>暖杏橙</span></button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <span class="field-label">左侧标签</span>
+              <input id="in-tab1" type="text" class="text-input" />
+            </div>
+            <div class="field">
+              <span class="field-label">右侧标签</span>
+              <input id="in-tab2" type="text" class="text-input" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <span class="field-label">显示顶部栏（× / •••）</span>
+            <label class="toggle-switch">
+              <input id="toggle-topbar" type="checkbox" />
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+
+          <div class="field-row">
+            <span class="field-label">显示右下角「反馈」悬浮球</span>
+            <label class="toggle-switch">
+              <input id="toggle-fab" type="checkbox" />
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+        </div>
+
+        <button id="btn-reset-all" type="button" class="btn btn-danger-outline" style="width:100%;">重置默认并清空缓存</button>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Hidden File Inputs -->
+  <input id="teacher-file-input" type="file" accept="image/*" class="hidden" />
+  <input id="avatar-file-input" type="file" accept="image/*" class="hidden" />
+
+  <!-- Export Preview Modal -->
+  <div id="export-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">高清教评截图已生成</h3>
+          <p class="modal-sub">电脑点击下载，手机可直接长按图片保存到相册</p>
+        </div>
+        <button id="btn-close-export" type="button" class="modal-close" aria-label="关闭">×</button>
+      </div>
+      <div id="export-body" class="export-body">
+        <img id="export-preview-img" alt="导出的教评截图" />
+      </div>
+      <div class="export-footer">
+        <div style="display:flex; align-items:center; gap:6px; font-size:12px; color:#71717a;">
+          <span>清晰度：</span>
+          <button data-scale="2" type="button" class="scale-btn seg-btn active">2x 高清</button>
+          <button data-scale="3" type="button" class="scale-btn seg-btn">3x 超清</button>
+        </div>
+        <button id="btn-download-png" type="button" class="btn btn-primary">下载 PNG 图片</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="modal-backdrop">
+    <div class="modal-card narrow">
+      <div class="modal-header">
+        <h3 id="confirm-title" class="modal-title">确认操作</h3>
+        <button id="btn-confirm-x" type="button" class="modal-close">×</button>
+      </div>
+      <div style="padding:14px 16px; display:flex; flex-direction:column; gap:14px;">
+        <p id="confirm-message" style="margin:0; font-size:13px; color:#52525b;"></p>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button id="btn-confirm-cancel" type="button" class="btn btn-sm">取消</button>
+          <button id="btn-confirm-ok" type="button" class="btn btn-sm" style="background:#dc2626; border-color:#dc2626; color:#fff;">确认</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      let uid = 1;
+      function nextId() { return 'cm_' + (uid++); }
+
+      function createDefaultState() {
+        return {
+          teacherPrefix: '教师：',
+          teacherName: '林知序',
+          courseDesc: '现代视觉与创意表达',
+          teacherBio: '上课氛围轻松有趣\n不点名，期末大作业自由发挥',
+          teacherPhoto: null,
+          tab1: '课程评论',
+          tab2: '教学反馈',
+          accent: '#35a79c',
+          showTopbar: true,
+          showFab: false,
+          randDateStart: '2026-01-01',
+          randDateEnd: '2026-06-20',
+          randDateOrder: 'asc',
+          randDateFmt: 'full',
+          randLikeMin: 30,
+          randLikeMax: 200,
+          randLikeOrder: 'desc',
+          comments: [
+            { id: nextId(), author: '***', avatar: null, time: '2026-01-12 09:24:18', likes: 162, liked: false, body: '不喜欢早八的同学可以选，老师自己也起不来。' },
+            { id: nextId(), author: '***', avatar: null, time: '2026-02-19 20:15:42', likes: 137, liked: false, body: '给分超大方，作业只要认真做基本都是满绩！' },
+            { id: nextId(), author: '***', avatar: null, time: '2026-03-08 14:40:09', likes: 118, liked: false, body: '每节课都会分享很有意思的案例，完全不会犯困。' },
+            { id: nextId(), author: '***', avatar: null, time: '2026-04-22 22:08:51', likes: 86, liked: false, body: '回楼上，确实是这学期选到最值的一门课。' },
+            { id: nextId(), author: '***', avatar: null, time: '2026-05-30 18:52:33', likes: 45, liked: false, body: '强烈推荐！唯一缺点就是太难抢了。' }
+          ]
+        };
+      }
+
+      let state = createDefaultState();
+      const imgCache = new Map(); // 'teacher' or commentId -> HTMLImageElement
+      let activeAvatarCommentId = null;
+      let exportScale = 2;
+      let latestExportUrl = '';
+      let pendingConfirm = null;
+      let toastTimer = null;
+
+      // ---------- IndexedDB + localStorage Persistence ----------
+      const DB_NAME = 'CourseReviewMakerDB_v1';
+      const STORE = 'stateStore';
+      const KEY = 'latest';
+      const LS_KEY = 'CourseReviewMakerMeta_v1';
+      let saveTimer = null;
+
+      function openDB() {
+        return new Promise(function (resolve, reject) {
+          if (!window.indexedDB) return reject(new Error('No IDB'));
+          const req = window.indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = function (ev) {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+          };
+          req.onsuccess = function () { resolve(req.result); };
+          req.onerror = function () { reject(req.error); };
+        });
+      }
+
+      function saveNow() {
+        const sEl = document.getElementById('save-status');
+        if (sEl) sEl.textContent = '保存中...';
+        try {
+          const light = JSON.parse(JSON.stringify(state));
+          light.teacherPhoto = null;
+          light.comments.forEach(function (c) { c.avatar = null; });
+          localStorage.setItem(LS_KEY, JSON.stringify(light));
+        } catch (e) {}
+
+        openDB().then(function (db) {
+          const tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).put(state, KEY);
+          tx.oncomplete = function () { if (sEl) sEl.textContent = '已自动保存'; };
+          tx.onerror = function () { if (sEl) sEl.textContent = '已保存文字'; };
+        }).catch(function () {
+          if (sEl) sEl.textContent = '已保存文字';
+        });
+      }
+
+      function scheduleSave() {
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveNow, 350);
+      }
+
+      function clearStorage() {
+        try { localStorage.removeItem(LS_KEY); } catch (e) {}
+        return openDB().then(function (db) {
+          return new Promise(function (resolve) {
+            const tx = db.transaction(STORE, 'readwrite');
+            tx.objectStore(STORE).delete(KEY);
+            tx.oncomplete = resolve;
+            tx.onerror = resolve;
+          });
+        }).catch(function () {});
+      }
+
+      function hydrateImages(onDone) {
+        const jobs = [];
+        function loadOne(key, src) {
+          if (!src) return;
+          jobs.push(new Promise(function (resolve) {
+            const img = new Image();
+            img.onload = function () { imgCache.set(key, img); resolve(); };
+            img.onerror = resolve;
+            img.src = src;
+          }));
+        }
+        loadOne('teacher', state.teacherPhoto);
+        state.comments.forEach(function (c) { loadOne(c.id, c.avatar); });
+        Promise.all(jobs).then(function () { if (onDone) onDone(); });
+      }
+
+      function loadSaved() {
+        return openDB().then(function (db) {
+          return new Promise(function (resolve) {
+            const tx = db.transaction(STORE, 'readonly');
+            const req = tx.objectStore(STORE).get(KEY);
+            req.onsuccess = function () { resolve(req.result || null); };
+            req.onerror = function () { resolve(null); };
+          });
+        }).catch(function () { return null; }).then(function (saved) {
+          if (saved && Array.isArray(saved.comments)) {
+            state = Object.assign(createDefaultState(), saved);
+            return true;
+          }
+          try {
+            const raw = localStorage.getItem(LS_KEY);
+            if (raw) {
+              const p = JSON.parse(raw);
+              if (p && Array.isArray(p.comments)) {
+                state = Object.assign(createDefaultState(), p);
+                return true;
+              }
+            }
+          } catch (e) {}
+          return false;
+        });
+      }
+
+      // ---------- DOM Refs ----------
+      const el = {
+        statusSummary: document.getElementById('status-summary'),
+        evalTopbar: document.getElementById('eval-topbar'),
+        viewTeacherPrefix: document.getElementById('view-teacher-prefix'),
+        viewTeacherName: document.getElementById('view-teacher-name'),
+        viewCourseDesc: document.getElementById('view-course-desc'),
+        viewTeacherBio: document.getElementById('view-teacher-bio'),
+        teacherPhotoBox: document.getElementById('teacher-photo-box'),
+        viewTab1: document.getElementById('view-tab1'),
+        viewTab2: document.getElementById('view-tab2'),
+        evalComments: document.getElementById('eval-comments'),
+        evalFab: document.getElementById('eval-fab'),
+
+        commentEdList: document.getElementById('comment-ed-list'),
+        btnAddComment: document.getElementById('btn-add-comment'),
+
+        randDateStart: document.getElementById('rand-date-start'),
+        randDateEnd: document.getElementById('rand-date-end'),
+        randDateOrder: document.getElementById('rand-date-order'),
+        randDateFmt: document.getElementById('rand-date-fmt'),
+        btnGenDates: document.getElementById('btn-gen-dates'),
+
+        randLikeMin: document.getElementById('rand-like-min'),
+        randLikeMax: document.getElementById('rand-like-max'),
+        randLikeOrder: document.getElementById('rand-like-order'),
+        btnGenLikes: document.getElementById('btn-gen-likes'),
+        btnGenBoth: document.getElementById('btn-gen-both'),
+
+        inTeacherPrefix: document.getElementById('in-teacher-prefix'),
+        inTeacherName: document.getElementById('in-teacher-name'),
+        inCourseDesc: document.getElementById('in-course-desc'),
+        inTeacherBio: document.getElementById('in-teacher-bio'),
+        btnUploadTeacher: document.getElementById('btn-upload-teacher'),
+        inTab1: document.getElementById('in-tab1'),
+        inTab2: document.getElementById('in-tab2'),
+        toggleTopbar: document.getElementById('toggle-topbar'),
+        toggleFab: document.getElementById('toggle-fab'),
+        btnResetAll: document.getElementById('btn-reset-all'),
+
+        teacherFileInput: document.getElementById('teacher-file-input'),
+        avatarFileInput: document.getElementById('avatar-file-input'),
+
+        btnExport: document.getElementById('btn-export'),
+        exportModal: document.getElementById('export-modal'),
+        exportBody: document.getElementById('export-body'),
+        exportPreviewImg: document.getElementById('export-preview-img'),
+        btnCloseExport: document.getElementById('btn-close-export'),
+        btnDownloadPng: document.getElementById('btn-download-png'),
+
+        confirmModal: document.getElementById('confirm-modal'),
+        confirmTitle: document.getElementById('confirm-title'),
+        confirmMessage: document.getElementById('confirm-message'),
+        btnConfirmX: document.getElementById('btn-confirm-x'),
+        btnConfirmCancel: document.getElementById('btn-confirm-cancel'),
+        btnConfirmOk: document.getElementById('btn-confirm-ok'),
+        toast: document.getElementById('toast')
+      };
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.toast.classList.remove('show'); }, 2000);
+      }
+
+      function openConfirm(title, message, onOk) {
+        el.confirmTitle.textContent = title;
+        el.confirmMessage.textContent = message;
+        pendingConfirm = onOk;
+        el.confirmModal.classList.add('open');
+      }
+
+      function closeConfirm() {
+        el.confirmModal.classList.remove('open');
+        pendingConfirm = null;
+      }
+
+      const ANON_AVATAR_SVG =
+        '<svg viewBox="0 0 40 40" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">' +
+        '<circle cx="20" cy="20" r="20" fill="#89c1df"/>' +
+        '<circle cx="20" cy="15.5" r="6.5" fill="#ffffff"/>' +
+        '<path d="M8.5 34.5 C9.5 27.5 14 24 20 24 C26 24 30.5 27.5 31.5 34.5 Z" fill="#ffffff"/>' +
+        '</svg>';
+
+      const THUMB_SVG =
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>' +
+        '</svg>';
+
+      // ---------- Random Generators ----------
+      function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+      function formatDateObj(d, withSec) {
+        const base = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+          ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+        return withSec ? base + ':' + pad2(d.getSeconds()) : base;
+      }
+
+      function runRandomDates() {
+        if (!state.comments.length) return;
+        let sMs = Date.parse((state.randDateStart || '2026-01-01') + 'T00:00:00');
+        let eMs = Date.parse((state.randDateEnd || '2026-06-20') + 'T23:59:59');
+        if (isNaN(sMs)) sMs = Date.parse('2026-01-01T00:00:00');
+        if (isNaN(eMs)) eMs = Date.parse('2026-06-20T23:59:59');
+        if (sMs > eMs) { const tmp = sMs; sMs = eMs; eMs = tmp; }
+
+        const stamps = state.comments.map(function () {
+          return sMs + Math.floor(Math.random() * (eMs - sMs + 1));
+        });
+        stamps.sort(function (a, b) {
+          return state.randDateOrder === 'desc' ? b - a : a - b;
+        });
+
+        const withSec = state.randDateFmt === 'full';
+        state.comments.forEach(function (c, i) {
+          c.time = formatDateObj(new Date(stamps[i]), withSec);
+        });
+      }
+
+      function runRandomLikes() {
+        if (!state.comments.length) return;
+        let lo = parseInt(state.randLikeMin, 10);
+        let hi = parseInt(state.randLikeMax, 10);
+        if (isNaN(lo) || lo < 0) lo = 0;
+        if (isNaN(hi) || hi < 0) hi = 200;
+        if (lo > hi) { const tmp = lo; lo = hi; hi = tmp; }
+
+        const vals = state.comments.map(function () {
+          return lo + Math.floor(Math.random() * (hi - lo + 1));
+        });
+        if (state.randLikeOrder === 'desc') {
+          vals.sort(function (a, b) { return b - a; });
+        }
+        state.comments.forEach(function (c, i) {
+          c.likes = vals[i];
+        });
+      }
+
+      // ---------- Render Preview ----------
+      function renderPreview() {
+        document.documentElement.style.setProperty('--accent', state.accent);
+        el.statusSummary.textContent = '共 ' + state.comments.length + ' 条评论';
+        el.evalTopbar.classList.toggle('hidden', !state.showTopbar);
+        el.evalFab.classList.toggle('hidden', !state.showFab);
+        el.evalComments.classList.toggle('has-fab', state.showFab);
+
+        el.viewTeacherPrefix.textContent = state.teacherPrefix;
+        el.viewTeacherName.textContent = state.teacherName || '未命名';
+        el.viewCourseDesc.textContent = state.courseDesc || '点击右侧填写课程简介';
+        el.viewTeacherBio.textContent = state.teacherBio || '点击右侧填写教师简介';
+        el.viewTab1.textContent = state.tab1 || '课程评论';
+        el.viewTab2.textContent = state.tab2 || '教学反馈';
+
+        // Teacher Photo
+        el.teacherPhotoBox.innerHTML = '';
+        if (state.teacherPhoto) {
+          const img = document.createElement('img');
+          img.src = state.teacherPhoto;
+          img.alt = state.teacherName || '教师照片';
+          el.teacherPhotoBox.appendChild(img);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'photo-del-btn';
+          delBtn.textContent = '×';
+          delBtn.title = '移除照片';
+          delBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            state.teacherPhoto = null;
+            imgCache.delete('teacher');
+            renderPreview();
+            scheduleSave();
+          });
+          el.teacherPhotoBox.appendChild(delBtn);
+        } else {
+          el.teacherPhotoBox.innerHTML =
+            '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">' +
+            '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>' +
+            '<span style="font-size:11px; margin-top:4px; font-weight:500;">点击传头像</span>';
+        }
+
+        // Comments
+        el.evalComments.innerHTML = '';
+        state.comments.forEach(function (c) {
+          const item = document.createElement('div');
+          item.className = 'comment-item';
+
+          const top = document.createElement('div');
+          top.className = 'comment-top';
+
+          const av = document.createElement('div');
+          av.className = 'comment-avatar';
+          av.title = '点击上传自定义头像';
+          if (c.avatar) {
+            const img = document.createElement('img');
+            img.src = c.avatar;
+            img.alt = c.author || '头像';
+            av.appendChild(img);
+          } else {
+            av.innerHTML = ANON_AVATAR_SVG;
+          }
+          av.addEventListener('click', function () {
+            activeAvatarCommentId = c.id;
+            el.avatarFileInput.value = '';
+            el.avatarFileInput.click();
+          });
+
+          const meta = document.createElement('div');
+          meta.className = 'comment-meta';
+          const authorEl = document.createElement('div');
+          authorEl.className = 'comment-author';
+          authorEl.textContent = c.author || '***';
+          const timeEl = document.createElement('div');
+          timeEl.className = 'comment-time';
+          timeEl.textContent = c.time || '';
+          meta.appendChild(authorEl);
+          meta.appendChild(timeEl);
+
+          const likeBtn = document.createElement('div');
+          likeBtn.className = 'comment-likes' + (c.liked ? ' liked' : '');
+          likeBtn.innerHTML = THUMB_SVG + '<span>' + (c.likes || 0) + '</span>';
+          likeBtn.addEventListener('click', function () {
+            c.liked = !c.liked;
+            c.likes = Math.max(0, (c.likes || 0) + (c.liked ? 1 : -1));
+            renderAll();
+            scheduleSave();
+          });
+
+          top.appendChild(av);
+          top.appendChild(meta);
+          top.appendChild(likeBtn);
+
+          const body = document.createElement('div');
+          body.className = 'comment-body';
+          body.textContent = c.body || '';
+
+          item.appendChild(top);
+          item.appendChild(body);
+          el.evalComments.appendChild(item);
+        });
+      }
+
+      // ---------- Render Controls ----------
+      function renderCommentEditors() {
+        el.commentEdList.innerHTML = '';
+        state.comments.forEach(function (c, idx) {
+          const card = document.createElement('div');
+          card.className = 'comment-ed-card';
+
+          const head = document.createElement('div');
+          head.className = 'comment-ed-head';
+
+          const leftGroup = document.createElement('div');
+          leftGroup.style.display = 'flex';
+          leftGroup.style.alignItems = 'center';
+          leftGroup.style.gap = '6px';
+
+          const avBtn = document.createElement('button');
+          avBtn.type = 'button';
+          avBtn.className = 'mini-avatar-btn';
+          avBtn.innerHTML = '<span class="mini-avatar-dot">' + (c.avatar ? '<img src="' + c.avatar + '" alt="" />' : ANON_AVATAR_SVG) + '</span><span>' + (c.avatar ? '更换头像' : '上传头像') + '</span>';
+          avBtn.addEventListener('click', function () {
+            activeAvatarCommentId = c.id;
+            el.avatarFileInput.value = '';
+            el.avatarFileInput.click();
+          });
+          leftGroup.appendChild(avBtn);
+
+          if (c.avatar) {
+            const resetAv = document.createElement('button');
+            resetAv.type = 'button';
+            resetAv.className = 'icon-btn';
+            resetAv.style.width = 'auto';
+            resetAv.style.padding = '0 6px';
+            resetAv.style.fontSize = '11px';
+            resetAv.textContent = '还原匿名';
+            resetAv.addEventListener('click', function () {
+              c.avatar = null;
+              imgCache.delete(c.id);
+              renderAll();
+              scheduleSave();
+            });
+            leftGroup.appendChild(resetAv);
+          }
+
+          const rightGroup = document.createElement('div');
+          rightGroup.className = 'icon-btn-group';
+
+          const btnUp = document.createElement('button');
+          btnUp.type = 'button';
+          btnUp.className = 'icon-btn';
+          btnUp.textContent = '↑';
+          btnUp.disabled = idx === 0;
+          btnUp.addEventListener('click', function () {
+            if (idx > 0) {
+              const tmp = state.comments[idx - 1];
+              state.comments[idx - 1] = state.comments[idx];
+              state.comments[idx] = tmp;
+              renderAll();
+              scheduleSave();
+            }
+          });
+
+          const btnDown = document.createElement('button');
+          btnDown.type = 'button';
+          btnDown.className = 'icon-btn';
+          btnDown.textContent = '↓';
+          btnDown.disabled = idx === state.comments.length - 1;
+          btnDown.addEventListener('click', function () {
+            if (idx < state.comments.length - 1) {
+              const tmp = state.comments[idx + 1];
+              state.comments[idx + 1] = state.comments[idx];
+              state.comments[idx] = tmp;
+              renderAll();
+              scheduleSave();
+            }
+          });
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'icon-btn del';
+          btnDel.textContent = '×';
+          btnDel.addEventListener('click', function () {
+            state.comments.splice(idx, 1);
+            imgCache.delete(c.id);
+            renderAll();
+            scheduleSave();
+          });
+
+          rightGroup.appendChild(btnUp);
+          rightGroup.appendChild(btnDown);
+          rightGroup.appendChild(btnDel);
+
+          head.appendChild(leftGroup);
+          head.appendChild(rightGroup);
+
+          // Row: Author + Likes
+          const row1 = document.createElement('div');
+          row1.className = 'grid-2';
+
+          const inAuthor = document.createElement('input');
+          inAuthor.type = 'text';
+          inAuthor.className = 'text-input';
+          inAuthor.placeholder = '昵称 (默认 ***)';
+          inAuthor.value = c.author;
+          inAuthor.addEventListener('input', function () { c.author = inAuthor.value; renderPreview(); scheduleSave(); });
+
+          const inLikes = document.createElement('input');
+          inLikes.type = 'number';
+          inLikes.min = '0';
+          inLikes.className = 'text-input';
+          inLikes.placeholder = '点赞数';
+          inLikes.value = c.likes;
+          inLikes.addEventListener('input', function () { c.likes = Math.max(0, parseInt(inLikes.value, 10) || 0); renderPreview(); scheduleSave(); });
+
+          row1.appendChild(inAuthor);
+          row1.appendChild(inLikes);
+
+          // Time
+          const inTime = document.createElement('input');
+          inTime.type = 'text';
+          inTime.className = 'text-input';
+          inTime.placeholder = '时间，例如 2026-03-15 21:10:42';
+          inTime.value = c.time;
+          inTime.addEventListener('input', function () { c.time = inTime.value; renderPreview(); scheduleSave(); });
+
+          // Body
+          const inBody = document.createElement('textarea');
+          inBody.rows = 2;
+          inBody.className = 'textarea-input';
+          inBody.placeholder = '输入同学评论内容...';
+          inBody.value = c.body;
+          inBody.addEventListener('input', function () { c.body = inBody.value; renderPreview(); scheduleSave(); });
+
+          card.appendChild(head);
+          card.appendChild(row1);
+          card.appendChild(inTime);
+          card.appendChild(inBody);
+          el.commentEdList.appendChild(card);
+        });
+      }
+
+      function renderControls() {
+        el.randDateStart.value = state.randDateStart;
+        el.randDateEnd.value = state.randDateEnd;
+        el.randDateOrder.value = state.randDateOrder;
+        el.randDateFmt.value = state.randDateFmt;
+        el.randLikeMin.value = state.randLikeMin;
+        el.randLikeMax.value = state.randLikeMax;
+        el.randLikeOrder.value = state.randLikeOrder;
+
+        el.inTeacherPrefix.value = state.teacherPrefix;
+        el.inTeacherName.value = state.teacherName;
+        el.inCourseDesc.value = state.courseDesc;
+        el.inTeacherBio.value = state.teacherBio;
+        el.inTab1.value = state.tab1;
+        el.inTab2.value = state.tab2;
+        el.toggleTopbar.checked = state.showTopbar;
+        el.toggleFab.checked = state.showFab;
+
+        document.querySelectorAll('.accent-btn').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.accent === state.accent);
+        });
+
+        renderCommentEditors();
+      }
+
+      function renderAll() {
+        renderControls();
+        renderPreview();
+      }
+
+      // ---------- High-Res Native Canvas PNG Export ----------
+      function wrapLines(ctx, text, maxW) {
+        const paras = (text || '').split('\n');
+        const out = [];
+        paras.forEach(function (p) {
+          if (!p) { out.push(''); return; }
+          let cur = '';
+          for (let i = 0; i < p.length; i++) {
+            const test = cur + p[i];
+            if (ctx.measureText(test).width > maxW && cur.length > 0) {
+              out.push(cur);
+              cur = p[i];
+            } else {
+              cur = test;
+            }
+          }
+          if (cur) out.push(cur);
+        });
+        return out;
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
+
+      function drawAnonAvatar(ctx, cx, cy, r) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#89c1df';
+        ctx.fill();
+        ctx.clip();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(cx, cy - r * 0.22, r * 0.33, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy + r * 0.82, r * 0.65, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawThumbIcon(ctx, x, y, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.translate(x, y);
+        ctx.scale(0.72, 0.72);
+        ctx.beginPath();
+        ctx.moveTo(7, 10);
+        ctx.lineTo(10.5, 2.5);
+        ctx.quadraticCurveTo(13, 2.5, 13, 5.5);
+        ctx.lineTo(12.2, 9);
+        ctx.lineTo(18.5, 9);
+        ctx.quadraticCurveTo(20.5, 9, 20.1, 11.2);
+        ctx.lineTo(18.8, 18.8);
+        ctx.quadraticCurveTo(18.5, 20.5, 16.5, 20.5);
+        ctx.lineTo(7, 20.5);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.strokeRect(2, 10, 5, 10.5);
+        ctx.restore();
+      }
+
+      function generateExportDataUrl(scale) {
+        const W = 440;
+        const padX = 18;
+        const font = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif';
+        const dummy = document.createElement('canvas');
+        const mCtx = dummy.getContext('2d');
+
+        let y = 0;
+        const topbarH = state.showTopbar ? 46 : 0;
+        y += topbarH;
+
+        // Measure Hero
+        const photoW = 114;
+        const photoH = 152;
+        const leftW = W - padX * 2 - photoW - 14;
+        const infoTextW = leftW - 84;
+
+        mCtx.font = '600 13px ' + font;
+        const courseLines = wrapLines(mCtx, state.courseDesc || '', infoTextW);
+        const bioLines = wrapLines(mCtx, state.teacherBio || '', infoTextW);
+        const courseBoxH = Math.max(36, courseLines.length * 19 + 16);
+        const bioBoxH = Math.max(36, bioLines.length * 19 + 16);
+        const leftTotalH = 38 + 10 + courseBoxH + 10 + bioBoxH;
+        const heroH = Math.max(photoH, leftTotalH) + 34;
+
+        const heroY = y;
+        y += heroH;
+
+        const tabsY = y;
+        const tabsH = 44;
+        y += tabsH;
+
+        // Measure Comments
+        const commentLayouts = [];
+        let cy = y + 8;
+        state.comments.forEach(function (c) {
+          mCtx.font = '400 14.5px ' + font;
+          const bLines = wrapLines(mCtx, c.body || '', W - padX * 2 - 8);
+          const itemH = 14 + 40 + 10 + Math.max(1, bLines.length) * 22 + 14;
+          commentLayouts.push({ c: c, y: cy, h: itemH, bLines: bLines });
+          cy += itemH;
+        });
+
+        const bottomPad = state.showFab ? 78 : 26;
+        const totalH = Math.ceil(cy + bottomPad);
+
+        // Actual Canvas
+        const canvas = document.createElement('canvas');
+        canvas.width = W * scale;
+        canvas.height = totalH * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+
+        // Background
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, totalH);
+
+        // Topbar
+        if (state.showTopbar) {
+          ctx.fillStyle = '#f5f7f6';
+          ctx.fillRect(0, 0, W, topbarH);
+          ctx.strokeStyle = '#edf0ef';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(0, topbarH); ctx.lineTo(W, topbarH); ctx.stroke();
+
+          // X icon
+          ctx.strokeStyle = '#3f3f46';
+          ctx.lineWidth = 2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(18, 17); ctx.lineTo(30, 29);
+          ctx.moveTo(30, 17); ctx.lineTo(18, 29);
+          ctx.stroke();
+
+          // ... icon
+          ctx.fillStyle = '#3f3f46';
+          [W - 36, W - 28, W - 20].forEach(function (dx) {
+            ctx.beginPath(); ctx.arc(dx, 23, 2, 0, Math.PI * 2); ctx.fill();
+          });
+        }
+
+        // Hero subtle gradient
+        const grad = ctx.createLinearGradient(0, heroY, 0, heroY + heroH);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(1, '#f9fbfa');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, heroY, W, heroH);
+
+        // Teacher Name
+        let hy = heroY + 18;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#18181b';
+        ctx.font = '700 20px ' + font;
+        const prefix = state.teacherPrefix || '教师：';
+        ctx.fillText(prefix, padX, hy + 2);
+        const prefixW = ctx.measureText(prefix).width;
+        ctx.font = '800 22px ' + font;
+        ctx.fillText(state.teacherName || '', padX + prefixW + 2, hy);
+        hy += 38;
+
+        // Course Intro Card
+        drawRoundedRect(ctx, padX, hy, leftW, courseBoxH, 10);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = '#eef2f1';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#6b7280';
+        ctx.font = '600 12px ' + font;
+        ctx.fillText('课程简介', padX + 12, hy + 10);
+        ctx.fillStyle = '#1f2937';
+        ctx.font = '600 13px ' + font;
+        courseLines.forEach(function (line, i) {
+          ctx.fillText(line, padX + 70, hy + 9 + i * 19);
+        });
+        hy += courseBoxH + 10;
+
+        // Bio Card
+        drawRoundedRect(ctx, padX, hy, leftW, bioBoxH, 10);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = '#eef2f1';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#6b7280';
+        ctx.font = '600 12px ' + font;
+        ctx.fillText('教师简介', padX + 12, hy + 10);
+        ctx.fillStyle = '#1f2937';
+        ctx.font = '600 13px ' + font;
+        bioLines.forEach(function (line, i) {
+          ctx.fillText(line, padX + 70, hy + 9 + i * 19);
+        });
+
+        // Right Teacher Photo
+        const px = W - padX - photoW;
+        const py = heroY + 18;
+        ctx.save();
+        drawRoundedRect(ctx, px, py, photoW, photoH, 10);
+        ctx.fillStyle = '#e9eef2';
+        ctx.fill();
+        ctx.clip();
+
+        const tImg = imgCache.get('teacher');
+        if (tImg && tImg.naturalWidth > 0) {
+          const ir = tImg.naturalWidth / tImg.naturalHeight;
+          const br = photoW / photoH;
+          let dw = photoW, dh = photoH, dx = px, dy = py;
+          if (ir > br) {
+            dh = photoH; dw = photoH * ir; dx = px - (dw - photoW) / 2;
+          } else {
+            dw = photoW; dh = photoW / ir; dy = py - (dh - photoH) * 0.2;
+          }
+          ctx.drawImage(tImg, dx, dy, dw, dh);
+        } else {
+          drawAnonAvatar(ctx, px + photoW / 2, py + photoH / 2, 30);
+        }
+        ctx.restore();
+
+        drawRoundedRect(ctx, px, py, photoW, photoH, 10);
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Tabs
+        ctx.strokeStyle = '#edf0ef';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, tabsY); ctx.lineTo(W, tabsY);
+        ctx.moveTo(0, tabsY + tabsH); ctx.lineTo(W, tabsY + tabsH);
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '600 14px ' + font;
+        ctx.fillStyle = state.accent;
+        ctx.fillText(state.tab1 || '课程评论', W * 0.25, tabsY + tabsH / 2);
+        ctx.fillStyle = '#71717a';
+        ctx.fillText(state.tab2 || '教学反馈', W * 0.75, tabsY + tabsH / 2);
+
+        // Active underline
+        ctx.fillStyle = state.accent;
+        drawRoundedRect(ctx, W * 0.08, tabsY + tabsH - 3, W * 0.34, 3, 2);
+        ctx.fill();
+
+        // Comments
+        commentLayouts.forEach(function (cl, idx) {
+          const c = cl.c;
+          const topY = cl.y + 14;
+          const avR = 19;
+          const avCx = padX + avR;
+          const avCy = topY + avR;
+
+          const avImg = imgCache.get(c.id);
+          if (avImg && avImg.naturalWidth > 0) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(avCx, avCy, avR, 0, Math.PI * 2);
+            ctx.clip();
+            const ir = avImg.naturalWidth / avImg.naturalHeight;
+            let dw = avR * 2, dh = avR * 2, dx = avCx - avR, dy = avCy - avR;
+            if (ir > 1) { dw = dh * ir; dx = avCx - dw / 2; }
+            else { dh = dw / ir; dy = avCy - dh / 2; }
+            ctx.drawImage(avImg, dx, dy, dw, dh);
+            ctx.restore();
+          } else {
+            drawAnonAvatar(ctx, avCx, avCy, avR);
+          }
+
+          // Author & Time
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillStyle = '#27272a';
+          ctx.font = '600 14px ' + font;
+          ctx.fillText(c.author || '***', padX + 48, topY + 1);
+
+          ctx.fillStyle = '#a1a1aa';
+          ctx.font = '400 12px ' + font;
+          ctx.fillText(c.time || '', padX + 48, topY + 21);
+
+          // Likes
+          const likeColor = c.liked ? state.accent : '#52525b';
+          const likeStr = String(c.likes || 0);
+          ctx.font = '600 13px ' + font;
+          const likeW = ctx.measureText(likeStr).width;
+          ctx.textAlign = 'right';
+          ctx.fillStyle = likeColor;
+          ctx.fillText(likeStr, W - padX, topY + 9);
+          drawThumbIcon(ctx, W - padX - likeW - 20, topY + 7, likeColor);
+
+          // Body
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#18181b';
+          ctx.font = '400 14.5px ' + font;
+          cl.bLines.forEach(function (line, i) {
+            ctx.fillText(line, padX + 4, topY + 48 + i * 22);
+          });
+
+          // Divider
+          if (idx < commentLayouts.length - 1) {
+            ctx.strokeStyle = '#f1f3f5';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padX, cl.y + cl.h);
+            ctx.lineTo(W - padX, cl.y + cl.h);
+            ctx.stroke();
+          }
+        });
+
+        // Optional Floating Feedback FAB
+        if (state.showFab) {
+          const fx = W - 44;
+          const fy = totalH - 44;
+          const fg = ctx.createLinearGradient(fx - 26, fy - 26, fx + 26, fy + 26);
+          fg.addColorStop(0, '#74c4e8');
+          fg.addColorStop(1, '#52addb');
+          ctx.save();
+          ctx.shadowColor = 'rgba(82, 173, 219, 0.35)';
+          ctx.shadowBlur = 12;
+          ctx.shadowOffsetY = 4;
+          ctx.beginPath();
+          ctx.arc(fx, fy, 26, 0, Math.PI * 2);
+          ctx.fillStyle = fg;
+          ctx.fill();
+          ctx.restore();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 13px ' + font;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('反馈', fx, fy + 1);
+        }
+
+        return canvas.toDataURL('image/png');
+      }
+
+      // ---------- Event Listeners ----------
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const t = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(function (b) {
+            b.classList.toggle('active', b.dataset.tab === t);
+          });
+          ['comments', 'random', 'teacher'].forEach(function (name) {
+            document.getElementById('pane-' + name).classList.toggle('hidden', name !== t);
+          });
+        });
+      });
+
+      el.btnAddComment.addEventListener('click', function () {
+        const nowStr = formatDateObj(new Date(), state.randDateFmt === 'full');
+        state.comments.push({
+          id: nextId(),
+          author: '***',
+          avatar: null,
+          time: nowStr,
+          likes: Math.floor(Math.random() * 80) + 10,
+          liked: false,
+          body: '在这里输入新的课程评价内容...'
+        });
+        renderAll();
+        scheduleSave();
+        showToast('已添加一条新评论');
+      });
+
+      // Random bindings
+      el.randDateStart.addEventListener('change', function () { state.randDateStart = el.randDateStart.value; scheduleSave(); });
+      el.randDateEnd.addEventListener('change', function () { state.randDateEnd = el.randDateEnd.value; scheduleSave(); });
+      el.randDateOrder.addEventListener('change', function () { state.randDateOrder = el.randDateOrder.value; scheduleSave(); });
+      el.randDateFmt.addEventListener('change', function () { state.randDateFmt = el.randDateFmt.value; scheduleSave(); });
+
+      el.randLikeMin.addEventListener('input', function () { state.randLikeMin = parseInt(el.randLikeMin.value, 10) || 0; scheduleSave(); });
+      el.randLikeMax.addEventListener('input', function () { state.randLikeMax = parseInt(el.randLikeMax.value, 10) || 0; scheduleSave(); });
+      el.randLikeOrder.addEventListener('change', function () { state.randLikeOrder = el.randLikeOrder.value; scheduleSave(); });
+
+      el.btnGenDates.addEventListener('click', function () {
+        runRandomDates();
+        renderAll();
+        scheduleSave();
+        showToast('已按时间段随机生成并排序日期');
+      });
+
+      el.btnGenLikes.addEventListener('click', function () {
+        runRandomLikes();
+        renderAll();
+        scheduleSave();
+        showToast('已按区间随机生成点赞数');
+      });
+
+      el.btnGenBoth.addEventListener('click', function () {
+        runRandomDates();
+        runRandomLikes();
+        renderAll();
+        scheduleSave();
+        showToast('已一键刷新全部日期与点赞数');
+      });
+
+      // Teacher & Style bindings
+      el.inTeacherPrefix.addEventListener('input', function () { state.teacherPrefix = el.inTeacherPrefix.value; renderPreview(); scheduleSave(); });
+      el.inTeacherName.addEventListener('input', function () { state.teacherName = el.inTeacherName.value; renderPreview(); scheduleSave(); });
+      el.inCourseDesc.addEventListener('input', function () { state.courseDesc = el.inCourseDesc.value; renderPreview(); scheduleSave(); });
+      el.inTeacherBio.addEventListener('input', function () { state.teacherBio = el.inTeacherBio.value; renderPreview(); scheduleSave(); });
+      el.inTab1.addEventListener('input', function () { state.tab1 = el.inTab1.value; renderPreview(); scheduleSave(); });
+      el.inTab2.addEventListener('input', function () { state.tab2 = el.inTab2.value; renderPreview(); scheduleSave(); });
+      el.toggleTopbar.addEventListener('change', function () { state.showTopbar = el.toggleTopbar.checked; renderPreview(); scheduleSave(); });
+      el.toggleFab.addEventListener('change', function () { state.showFab = el.toggleFab.checked; renderPreview(); scheduleSave(); });
+
+      document.querySelectorAll('.accent-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.accent = btn.dataset.accent;
+          renderAll();
+          scheduleSave();
+        });
+      });
+
+      function openTeacherUpload() {
+        el.teacherFileInput.value = '';
+        el.teacherFileInput.click();
+      }
+      el.teacherPhotoBox.addEventListener('click', openTeacherUpload);
+      el.btnUploadTeacher.addEventListener('click', openTeacherUpload);
+
+      el.teacherFileInput.addEventListener('change', function (e) {
+        const f = e.target.files && e.target.files[0];
+        if (!f || !f.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const url = ev.target.result;
+          const img = new Image();
+          img.onload = function () {
+            state.teacherPhoto = url;
+            imgCache.set('teacher', img);
+            renderPreview();
+            scheduleSave();
+            showToast('教师照片已上传');
+          };
+          img.src = url;
+        };
+        reader.readAsDataURL(f);
+      });
+
+      el.avatarFileInput.addEventListener('change', function (e) {
+        const f = e.target.files && e.target.files[0];
+        if (!f || !f.type.startsWith('image/') || !activeAvatarCommentId) return;
+        const target = state.comments.find(function (c) { return c.id === activeAvatarCommentId; });
+        if (!target) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const url = ev.target.result;
+          const img = new Image();
+          img.onload = function () {
+            target.avatar = url;
+            imgCache.set(target.id, img);
+            renderAll();
+            scheduleSave();
+            showToast('同学头像已更新');
+          };
+          img.src = url;
+        };
+        reader.readAsDataURL(f);
+      });
+
+      // Reset
+      el.btnResetAll.addEventListener('click', function () {
+        openConfirm('重置并清空缓存', '确定要恢复默认示例数据并清空浏览器本地缓存吗？', function () {
+          imgCache.clear();
+          state = createDefaultState();
+          clearStorage().then(function () {
+            renderAll();
+            showToast('已重置默认数据');
+          });
+        });
+      });
+      el.btnConfirmX.addEventListener('click', closeConfirm);
+      el.btnConfirmCancel.addEventListener('click', closeConfirm);
+      el.btnConfirmOk.addEventListener('click', function () {
+        if (pendingConfirm) pendingConfirm();
+        closeConfirm();
+      });
+
+      // Export Modal
+      el.btnExport.addEventListener('click', function () {
+        latestExportUrl = generateExportDataUrl(exportScale);
+        el.exportPreviewImg.src = latestExportUrl;
+        el.exportModal.classList.add('open');
+        el.exportBody.scrollTop = 0;
+      });
+      el.btnCloseExport.addEventListener('click', function () { el.exportModal.classList.remove('open'); });
+      el.exportModal.addEventListener('click', function (e) {
+        if (e.target === el.exportModal) el.exportModal.classList.remove('open');
+      });
+
+      document.querySelectorAll('.scale-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          exportScale = parseInt(btn.dataset.scale, 10) || 2;
+          document.querySelectorAll('.scale-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+          latestExportUrl = generateExportDataUrl(exportScale);
+          el.exportPreviewImg.src = latestExportUrl;
+          showToast('已切换为 ' + exportScale + 'x 清晰度');
+        });
+      });
+
+      el.btnDownloadPng.addEventListener('click', function () {
+        if (!latestExportUrl) return;
+        const a = document.createElement('a');
+        const safe = (state.teacherName || '期末教评').replace(/[\\/:*?"<>|]/g, '').trim() || '期末教评';
+        a.download = '教评_' + safe + '.png';
+        a.href = latestExportUrl;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('开始下载 PNG 图片');
+      });
+
+      // Boot
+      loadSaved().then(function (restored) {
+        renderAll();
+        if (restored) {
+          hydrateImages(function () { renderPreview(); });
+          const sEl = document.getElementById('save-status');
+          if (sEl) sEl.textContent = '已恢复上次记录';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
