@@ -336,6 +336,100 @@
 
     .photo-del-btn:hover { background: rgba(220, 38, 38, 0.9); }
 
+    .teacher-photo-box.is-editing {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Floating Bottom Teacher Photo Adjustment Bar */
+    .photo-editor-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      z-index: 65;
+      width: calc(100% - 20px);
+      max-width: 480px;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--ui-border-strong);
+      border-radius: 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.18);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .photo-ed-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .photo-ed-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .photo-ed-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .photo-ed-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .photo-ed-row.is-disabled {
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .photo-ed-label {
+      width: 34px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #52525b;
+      flex-shrink: 0;
+    }
+
+    .photo-ed-val {
+      width: 40px;
+      text-align: right;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #71717a;
+      flex-shrink: 0;
+    }
+
+    .dir-btn {
+      width: 28px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--ui-border-strong);
+      background: #fff;
+      color: #18181b;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dir-btn:hover { background: #f4f4f5; }
+    .dir-btn:active { transform: scale(0.94); }
+
     /* Tabs Strip */
     .eval-tabs {
       display: grid;
@@ -1074,7 +1168,10 @@
         <div class="card">
           <div class="card-head">
             <h2 class="card-title">教师与课程信息</h2>
-            <button id="btn-upload-teacher" type="button" class="btn btn-sm">上传照片</button>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button id="btn-adjust-teacher" type="button" class="btn btn-sm">调整头像</button>
+              <button id="btn-upload-teacher" type="button" class="btn btn-sm">上传照片</button>
+            </div>
           </div>
 
           <div class="grid-2">
@@ -1101,7 +1198,19 @@
 
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title">外观与头像圆角</h2>
+            <h2 class="card-title">外观与头像设置</h2>
+          </div>
+
+          <div class="field">
+            <div class="field-row">
+              <span class="field-label">右侧头像大小</span>
+              <span id="photo-size-val" class="field-val">112px</span>
+            </div>
+            <div class="photo-ed-row">
+              <button id="btn-size-dec" type="button" class="dir-btn" title="缩小头像框">−</button>
+              <input id="in-photo-size" type="range" min="84" max="144" step="4" value="112" class="ui-slider" />
+              <button id="btn-size-inc" type="button" class="dir-btn" title="放大头像框">+</button>
+            </div>
           </div>
 
           <div class="field">
@@ -1109,7 +1218,11 @@
               <span class="field-label">右侧头像圆角</span>
               <span id="photo-radius-val" class="field-val">4px</span>
             </div>
-            <input id="in-photo-radius" type="range" min="0" max="24" step="2" value="4" class="ui-slider" />
+            <div class="photo-ed-row">
+              <button id="btn-radius-dec" type="button" class="dir-btn" title="减小圆角">−</button>
+              <input id="in-photo-radius" type="range" min="0" max="24" step="2" value="4" class="ui-slider" />
+              <button id="btn-radius-inc" type="button" class="dir-btn" title="增大圆角">+</button>
+            </div>
           </div>
 
           <div class="field">
@@ -1291,6 +1404,52 @@
     </div>
   </div>
 
+  <!-- Floating Bottom Teacher Photo Adjustment Bar -->
+  <div id="photo-editor-bar" class="photo-editor-bar hidden">
+    <div class="photo-ed-head">
+      <div class="photo-ed-actions">
+        <button id="pe-replace" type="button" class="btn btn-primary btn-sm">更换照片</button>
+        <button id="pe-fit" type="button" class="btn btn-sm">铺满</button>
+        <button id="pe-reset" type="button" class="btn btn-sm">重置位置</button>
+      </div>
+      <button id="pe-close" type="button" class="modal-close" aria-label="收起">×</button>
+    </div>
+
+    <div class="photo-ed-grid">
+      <div class="photo-ed-row">
+        <span class="photo-ed-label">大小</span>
+        <button id="pe-size-dec" type="button" class="dir-btn" title="缩小头像框">−</button>
+        <input id="pe-size" type="range" min="84" max="144" step="4" value="112" class="ui-slider" />
+        <button id="pe-size-inc" type="button" class="dir-btn" title="放大头像框">+</button>
+        <span id="pe-size-val" class="photo-ed-val">112px</span>
+      </div>
+
+      <div id="pe-row-posx" class="photo-ed-row">
+        <span class="photo-ed-label">左右</span>
+        <button id="pe-left" type="button" class="dir-btn" title="向左移">←</button>
+        <input id="pe-posx" type="range" min="0" max="100" step="2" value="50" class="ui-slider" />
+        <button id="pe-right" type="button" class="dir-btn" title="向右移">→</button>
+        <span id="pe-posx-val" class="photo-ed-val">50%</span>
+      </div>
+
+      <div id="pe-row-posy" class="photo-ed-row">
+        <span class="photo-ed-label">上下</span>
+        <button id="pe-up" type="button" class="dir-btn" title="向上移">↑</button>
+        <input id="pe-posy" type="range" min="0" max="100" step="2" value="20" class="ui-slider" />
+        <button id="pe-down" type="button" class="dir-btn" title="向下移">↓</button>
+        <span id="pe-posy-val" class="photo-ed-val">20%</span>
+      </div>
+
+      <div id="pe-row-zoom" class="photo-ed-row">
+        <span class="photo-ed-label">缩放</span>
+        <button id="pe-zoom-out" type="button" class="dir-btn" title="缩小画面">−</button>
+        <input id="pe-zoom" type="range" min="1" max="2.5" step="0.05" value="1" class="ui-slider" />
+        <button id="pe-zoom-in" type="button" class="dir-btn" title="放大画面">+</button>
+        <span id="pe-zoom-val" class="photo-ed-val">1.0x</span>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -1309,6 +1468,11 @@
           teacherBio: '',
           teacherPhoto: null,
           photoRadius: 4,
+          photoWidth: 112,
+          photoFit: 'cover',
+          photoPosX: 50,
+          photoPosY: 20,
+          photoZoom: 1,
           tab1: '课程评论',
           tab2: '教学反馈',
           accent: '#35a79c',
@@ -1471,6 +1635,37 @@
         btnUploadTeacher: document.getElementById('btn-upload-teacher'),
         inPhotoRadius: document.getElementById('in-photo-radius'),
         photoRadiusVal: document.getElementById('photo-radius-val'),
+        btnAdjustTeacher: document.getElementById('btn-adjust-teacher'),
+        inPhotoSize: document.getElementById('in-photo-size'),
+        photoSizeVal: document.getElementById('photo-size-val'),
+        btnSizeDec: document.getElementById('btn-size-dec'),
+        btnSizeInc: document.getElementById('btn-size-inc'),
+        btnRadiusDec: document.getElementById('btn-radius-dec'),
+        btnRadiusInc: document.getElementById('btn-radius-inc'),
+        photoEditorBar: document.getElementById('photo-editor-bar'),
+        peReplace: document.getElementById('pe-replace'),
+        peFit: document.getElementById('pe-fit'),
+        peReset: document.getElementById('pe-reset'),
+        peClose: document.getElementById('pe-close'),
+        peSizeDec: document.getElementById('pe-size-dec'),
+        peSize: document.getElementById('pe-size'),
+        peSizeInc: document.getElementById('pe-size-inc'),
+        peSizeVal: document.getElementById('pe-size-val'),
+        peRowPosX: document.getElementById('pe-row-posx'),
+        peLeft: document.getElementById('pe-left'),
+        pePosX: document.getElementById('pe-posx'),
+        peRight: document.getElementById('pe-right'),
+        pePosXVal: document.getElementById('pe-posx-val'),
+        peRowPosY: document.getElementById('pe-row-posy'),
+        peUp: document.getElementById('pe-up'),
+        pePosY: document.getElementById('pe-posy'),
+        peDown: document.getElementById('pe-down'),
+        pePosYVal: document.getElementById('pe-posy-val'),
+        peRowZoom: document.getElementById('pe-row-zoom'),
+        peZoomOut: document.getElementById('pe-zoom-out'),
+        peZoom: document.getElementById('pe-zoom'),
+        peZoomIn: document.getElementById('pe-zoom-in'),
+        peZoomVal: document.getElementById('pe-zoom-val'),
         inTab1: document.getElementById('in-tab1'),
         inTab2: document.getElementById('in-tab2'),
         toggleTopbar: document.getElementById('toggle-topbar'),
@@ -1617,13 +1812,27 @@
         el.viewTab1.textContent = state.tab1 || '课程评论';
         el.viewTab2.textContent = state.tab2 || '教学反馈';
 
-        // Teacher Photo with adjustable corner radius
+        // Teacher Photo with adjustable size, corner radius, fit, position & zoom
+        const pWidth = Math.min(144, Math.max(84, Number(state.photoWidth) || 112));
+        const pFit = state.photoFit === 'contain' ? 'contain' : 'cover';
+        const pPosX = typeof state.photoPosX === 'number' ? state.photoPosX : 50;
+        const pPosY = typeof state.photoPosY === 'number' ? state.photoPosY : 20;
+        const pZoom = typeof state.photoZoom === 'number' ? Math.min(2.5, Math.max(1, state.photoZoom)) : 1;
+
+        el.teacherPhotoBox.style.width = pWidth + 'px';
         el.teacherPhotoBox.style.borderRadius = state.photoRadius + 'px';
+        el.teacherPhotoBox.title = state.teacherPhoto ? '点击调整照片位置与缩放' : '点击上传教师照片';
         el.teacherPhotoBox.innerHTML = '';
         if (state.teacherPhoto) {
           const img = document.createElement('img');
           img.src = state.teacherPhoto;
           img.alt = state.teacherName || '教师照片';
+          img.style.objectFit = pFit;
+          img.style.objectPosition = pPosX + '% ' + pPosY + '%';
+          if (pFit === 'cover' && pZoom > 1) {
+            img.style.transformOrigin = pPosX + '% ' + pPosY + '%';
+            img.style.transform = 'scale(' + pZoom + ')';
+          }
           el.teacherPhotoBox.appendChild(img);
 
           const delBtn = document.createElement('button');
@@ -1635,6 +1844,7 @@
             e.stopPropagation();
             state.teacherPhoto = null;
             imgCache.delete('teacher');
+            closePhotoEditor();
             renderPreview();
             scheduleSave();
           });
@@ -1864,6 +2074,10 @@
         el.inTeacherBio.value = state.teacherBio;
         el.inPhotoRadius.value = state.photoRadius;
         el.photoRadiusVal.textContent = state.photoRadius + 'px';
+        const pw = Math.min(144, Math.max(84, Number(state.photoWidth) || 112));
+        el.inPhotoSize.value = pw;
+        el.photoSizeVal.textContent = pw + 'px';
+        syncPhotoEditorBar();
         el.inTab1.value = state.tab1;
         el.inTab2.value = state.tab2;
         el.toggleTopbar.checked = state.showTopbar;
@@ -2039,8 +2253,8 @@
         y += topbarH;
 
         // Measure Hero (3 uniform stacked 2-line cards + centered right portrait)
-        const photoW = 112;
-        const photoH = 149;
+        const photoW = Math.min(144, Math.max(84, Number(state.photoWidth) || 112));
+        const photoH = Math.round(photoW * 4 / 3);
         const leftW = W - padX * 2 - photoW - 14;
         const cardInnerW = leftW - 22;
 
@@ -2165,10 +2379,26 @@
           const ir = tImg.naturalWidth / tImg.naturalHeight;
           const br = photoW / photoH;
           let dw = photoW, dh = photoH, dx = px, dy = py;
-          if (ir > br) {
-            dh = photoH; dw = photoH * ir; dx = px - (dw - photoW) / 2;
+          const pFit = state.photoFit === 'contain' ? 'contain' : 'cover';
+          if (pFit === 'contain') {
+            if (ir > br) {
+              dw = photoW; dh = photoW / ir; dx = px; dy = py + (photoH - dh) / 2;
+            } else {
+              dh = photoH; dw = photoH * ir; dx = px + (photoW - dw) / 2; dy = py;
+            }
           } else {
-            dw = photoW; dh = photoW / ir; dy = py - (dh - photoH) * 0.2;
+            const z = typeof state.photoZoom === 'number' ? Math.min(2.5, Math.max(1, state.photoZoom)) : 1;
+            const pPosX = typeof state.photoPosX === 'number' ? state.photoPosX : 50;
+            const pPosY = typeof state.photoPosY === 'number' ? state.photoPosY : 20;
+            if (ir > br) {
+              dh = photoH * z;
+              dw = photoH * ir * z;
+            } else {
+              dw = photoW * z;
+              dh = (photoW / ir) * z;
+            }
+            dx = px - (dw - photoW) * (pPosX / 100);
+            dy = py - (dh - photoH) * (pPosY / 100);
           }
           ctx.drawImage(tImg, dx, dy, dw, dh);
         } else {
@@ -2406,12 +2636,144 @@
         });
       });
 
+      let isPhotoEditorOpen = false;
+
+      function syncPhotoEditorBar() {
+        const pw = Math.min(144, Math.max(84, Number(state.photoWidth) || 112));
+        const pFit = state.photoFit === 'contain' ? 'contain' : 'cover';
+        const pPosX = typeof state.photoPosX === 'number' ? state.photoPosX : 50;
+        const pPosY = typeof state.photoPosY === 'number' ? state.photoPosY : 20;
+        const pZoom = typeof state.photoZoom === 'number' ? Math.min(2.5, Math.max(1, state.photoZoom)) : 1;
+
+        el.peFit.textContent = pFit === 'cover' ? '铺满' : '完整';
+        el.peSize.value = pw;
+        el.peSizeVal.textContent = pw + 'px';
+        el.pePosX.value = pPosX;
+        el.pePosXVal.textContent = Math.round(pPosX) + '%';
+        el.pePosY.value = pPosY;
+        el.pePosYVal.textContent = Math.round(pPosY) + '%';
+        el.peZoom.value = pZoom;
+        el.peZoomVal.textContent = pZoom.toFixed(1) + 'x';
+
+        const disablePanZoom = pFit === 'contain' || !state.teacherPhoto;
+        el.peRowPosX.classList.toggle('is-disabled', disablePanZoom);
+        el.peRowPosY.classList.toggle('is-disabled', disablePanZoom);
+        el.peRowZoom.classList.toggle('is-disabled', disablePanZoom);
+      }
+
+      function openPhotoEditor() {
+        isPhotoEditorOpen = true;
+        syncPhotoEditorBar();
+        el.photoEditorBar.classList.remove('hidden');
+        el.teacherPhotoBox.classList.add('is-editing');
+      }
+
+      function closePhotoEditor() {
+        isPhotoEditorOpen = false;
+        el.photoEditorBar.classList.add('hidden');
+        el.teacherPhotoBox.classList.remove('is-editing');
+      }
+
+      function updatePhotoSize(val) {
+        const clamped = Math.min(144, Math.max(84, Math.round(val / 4) * 4));
+        state.photoWidth = clamped;
+        el.inPhotoSize.value = clamped;
+        el.photoSizeVal.textContent = clamped + 'px';
+        syncPhotoEditorBar();
+        renderPreview();
+        scheduleSave();
+      }
+
+      function updatePhotoRadius(val) {
+        const clamped = Math.min(24, Math.max(0, Math.round(val / 2) * 2));
+        state.photoRadius = clamped;
+        el.inPhotoRadius.value = clamped;
+        el.photoRadiusVal.textContent = clamped + 'px';
+        renderPreview();
+        scheduleSave();
+      }
+
+      function updatePhotoTransform(nx, ny, nz) {
+        if (nx !== null) state.photoPosX = Math.min(100, Math.max(0, Math.round(nx)));
+        if (ny !== null) state.photoPosY = Math.min(100, Math.max(0, Math.round(ny)));
+        if (nz !== null) state.photoZoom = Math.min(2.5, Math.max(1, Math.round(nz * 20) / 20));
+        syncPhotoEditorBar();
+        renderPreview();
+        scheduleSave();
+      }
+
+      el.inPhotoSize.addEventListener('input', function () { updatePhotoSize(parseInt(el.inPhotoSize.value, 10)); });
+      el.btnSizeDec.addEventListener('click', function () { updatePhotoSize((state.photoWidth || 112) - 4); });
+      el.btnSizeInc.addEventListener('click', function () { updatePhotoSize((state.photoWidth || 112) + 4); });
+      el.btnRadiusDec.addEventListener('click', function () { updatePhotoRadius((state.photoRadius || 0) - 2); });
+      el.btnRadiusInc.addEventListener('click', function () { updatePhotoRadius((state.photoRadius || 0) + 2); });
+
+      el.peSize.addEventListener('input', function () { updatePhotoSize(parseInt(el.peSize.value, 10)); });
+      el.peSizeDec.addEventListener('click', function () { updatePhotoSize((state.photoWidth || 112) - 4); });
+      el.peSizeInc.addEventListener('click', function () { updatePhotoSize((state.photoWidth || 112) + 4); });
+
+      el.pePosX.addEventListener('input', function () { updatePhotoTransform(parseFloat(el.pePosX.value), null, null); });
+      el.peLeft.addEventListener('click', function () { updatePhotoTransform((state.photoPosX != null ? state.photoPosX : 50) - 8, null, null); });
+      el.peRight.addEventListener('click', function () { updatePhotoTransform((state.photoPosX != null ? state.photoPosX : 50) + 8, null, null); });
+
+      el.pePosY.addEventListener('input', function () { updatePhotoTransform(null, parseFloat(el.pePosY.value), null); });
+      el.peUp.addEventListener('click', function () { updatePhotoTransform(null, (state.photoPosY != null ? state.photoPosY : 20) - 8, null); });
+      el.peDown.addEventListener('click', function () { updatePhotoTransform(null, (state.photoPosY != null ? state.photoPosY : 20) + 8, null); });
+
+      el.peZoom.addEventListener('input', function () { updatePhotoTransform(null, null, parseFloat(el.peZoom.value)); });
+      el.peZoomOut.addEventListener('click', function () { updatePhotoTransform(null, null, (state.photoZoom || 1) - 0.1); });
+      el.peZoomIn.addEventListener('click', function () { updatePhotoTransform(null, null, (state.photoZoom || 1) + 0.1); });
+
+      el.peFit.addEventListener('click', function () {
+        state.photoFit = state.photoFit === 'contain' ? 'cover' : 'contain';
+        syncPhotoEditorBar();
+        renderPreview();
+        scheduleSave();
+      });
+
+      el.peReset.addEventListener('click', function () {
+        state.photoWidth = 112;
+        state.photoFit = 'cover';
+        state.photoPosX = 50;
+        state.photoPosY = 20;
+        state.photoZoom = 1;
+        el.inPhotoSize.value = 112;
+        el.photoSizeVal.textContent = '112px';
+        syncPhotoEditorBar();
+        renderPreview();
+        scheduleSave();
+        showToast('已重置头像大小与位置');
+      });
+
+      el.peClose.addEventListener('click', closePhotoEditor);
+
       function openTeacherUpload() {
         el.teacherFileInput.value = '';
         el.teacherFileInput.click();
       }
-      el.teacherPhotoBox.addEventListener('click', openTeacherUpload);
+      el.peReplace.addEventListener('click', openTeacherUpload);
       el.btnUploadTeacher.addEventListener('click', openTeacherUpload);
+      el.btnAdjustTeacher.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (isPhotoEditorOpen) closePhotoEditor();
+        else openPhotoEditor();
+      });
+
+      el.teacherPhotoBox.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (!state.teacherPhoto) {
+          openTeacherUpload();
+        } else {
+          if (isPhotoEditorOpen) closePhotoEditor();
+          else openPhotoEditor();
+        }
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!isPhotoEditorOpen) return;
+        if (el.photoEditorBar.contains(e.target) || el.teacherPhotoBox.contains(e.target) || el.btnAdjustTeacher.contains(e.target)) return;
+        closePhotoEditor();
+      });
 
       el.teacherFileInput.addEventListener('change', function (e) {
         const f = e.target.files && e.target.files[0];
@@ -2422,10 +2784,15 @@
           const img = new Image();
           img.onload = function () {
             state.teacherPhoto = url;
+            state.photoFit = 'cover';
+            state.photoPosX = 50;
+            state.photoPosY = 20;
+            state.photoZoom = 1;
             imgCache.set('teacher', img);
             renderPreview();
+            openPhotoEditor();
             scheduleSave();
-            showToast('教师照片已上传');
+            showToast('教师照片已上传，可直接调节缩放与位置');
           };
           img.src = url;
         };
@@ -2456,6 +2823,7 @@
       // One-Click Clear All Content
       function handleClearAll() {
         openConfirm('一键清除所有内容', '确定要清空教师信息、照片、全部评论以及本地缓存，恢复为空白模板吗？', function () {
+          closePhotoEditor();
           imgCache.clear();
           state = createBlankState();
           clearStorage().then(function () {
