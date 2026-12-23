@@ -229,16 +229,15 @@
       border-right: 1.5px solid #000000;
       overflow: hidden;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: block;
       min-height: 80px;
     }
 
     .imp-img-inner {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
-      position: relative;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -1785,9 +1784,9 @@
           imgCell.style.borderRightColor = state.borderColor;
           imgCell.style.background = state.bgColor;
 
+          imgCell.style.aspectRatio = aspectStr;
           const inner = document.createElement('div');
           inner.className = 'imp-img-inner';
-          inner.style.aspectRatio = aspectStr;
 
           if (row.image) {
             const img = document.createElement('img');
@@ -2333,7 +2332,7 @@
           curY += rowH;
         });
 
-        const totalH = Math.ceil(curY + 1.5);
+        const totalH = Math.ceil(curY);
         const canvas = document.createElement('canvas');
         canvas.width = W * scale;
         canvas.height = totalH * scale;
